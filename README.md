@@ -24,3 +24,9 @@
 以卡塞尔学院为背景的《龙族》同人网页文字冒险。包含四项任务、39 章和 17 个结局，支持章节插画和浏览器本地存档。线上试玩使用原名《雨夜入学》。
 
 [在线试玩](https://cassell-rain-night.deed.page/) · [项目源码](cassell-field-notes/)
+
+## 数字考古学
+
+原创复古桌面解谜短篇。打开一台在 2187 年重新启动的电脑，通过邮件、照片和旧记录追查一次失联。包含 16 份档案、3 道相连的谜题和 2 个结局，支持浏览器本地存档。
+
+[在线试玩](https://inspector-ran.github.io/Funny-Project/digital-archaeology/) · [项目源码](digital-archaeology/)

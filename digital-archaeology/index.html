@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1612">
+<meta name="description" content="一台在 2187 年被重新启动的电脑。打开档案，找出记录里的矛盾。">
+<title>数字考古学 · Digital Archaeology</title>
+<link rel="icon" type="image/png" href="assets/terminal.png">
+<link rel="stylesheet" href="style.css">
+<script defer src="story.js"></script>
+<script defer src="state.js"></script>
+<script defer src="desktop.js"></script>
+</head>
+<body>
+<main id="shell" class="shell" aria-label="雾岬站工作站">
+  <header class="system-bar">
+    <div class="system-brand"><img src="assets/terminal.png" alt=""><div><b>雾岬终端</b><span>MISTPOINT OS · 2.4</span></div></div>
+    <div class="top-right"><span class="station-state"><i></i>中继离线</span><span id="top-date">恢复日期 2187-04-12</span><button type="button" class="bare" data-action="sound" aria-pressed="false">声音 关</button></div>
+  </header>
+  <section class="desktop" id="desktop">
+    <div class="wallpaper"></div>
+    <nav class="shortcuts" id="shortcuts" aria-label="桌面应用"></nav>
+    <div class="desktop-intro"><div class="kicker"><span></span> 雾岬声档案站 // ECHO-04</div><h1>数字考古学</h1><p>Digital Archaeology</p></div>
+    <button type="button" class="wallpaper-source" data-file="photo"><span>当前壁纸</span> 西堤四号塔.jpg <b>↗</b></button>
+    <div class="window-layer" id="windows"></div>
+    <div class="notice" id="notice" role="status" aria-live="polite"></div>
+  </section>
+  <footer class="taskbar">
+    <button class="start" type="button" id="start" data-action="start" aria-expanded="false"><img src="assets/terminal.png" alt=""><span>系统</span></button>
+    <div id="tasks" class="tasks" aria-label="打开的窗口"></div>
+    <div class="task-status"><span id="save-indicator">本地存档</span><time datetime="2149-11-08T21:17">2149.11.08 <strong>21:17</strong></time></div>
+    <div id="menu" class="start-menu" hidden></div>
+  </footer>
+</main>
+<div class="boot" id="boot" hidden>
+  <div class="boot-inner"><div class="kicker">MISTPOINT OS // RECOVERY</div><h2>雾岬终端</h2><pre id="boot-lines" aria-live="polite"></pre><button type="button" data-action="skip-boot">进入桌面</button></div>
+</div>
+<dialog id="dialog"><form method="dialog"><h2 id="dialog-title"></h2><p id="dialog-text"></p><div class="dialog-buttons"><button value="cancel">取消</button><button class="primary" value="confirm">确认</button></div></form></dialog>
+<noscript>请启用 JavaScript 以启动这个虚构的工作站。</noscript>
+</body></html>
