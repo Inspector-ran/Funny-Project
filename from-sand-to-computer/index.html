@@ -1,0 +1,1973 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="一个可搭建、连线和验证组合逻辑的数字电路实验室。">
+  <title>从沙子到计算机 · 数字电路实验室</title>
+  <style>
+:root{
+  color-scheme:dark; --page:#0b0d15; --panel:#101320; --layer:#15192a; --canvas:#0c101d;
+  --line:#252b40; --line-soft:#1c2234; --text:#eef0f9; --muted:#a1aac3; --dim:#7e89a7;
+  --violet:#b5a4ff; --lime:#d1fa83; --blue:#7aa9f2; --amber:#e1ad69;
+  --mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace;
+  font-family:"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--text);font-size:14px;min-height:100dvh;display:flex;flex-direction:column}
+button,input{font:inherit}
+button{color:inherit;cursor:pointer}
+button:disabled{opacity:.38;cursor:default}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+button,input{border-radius:7px}
+button{border:0;background:none}
+button:hover:not(:disabled){color:#fff}
+[hidden]{display:none!important}
+i[data-icon]{display:inline-grid;place-items:center;vertical-align:middle;font-style:normal;flex:none}
+.icon{width:17px;height:17px;display:block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+.masthead{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:76px;padding:0 26px;gap:18px;border-bottom:1px solid var(--line);background:#0e111c}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand-icon{display:grid;place-items:center;width:43px;height:43px;background:#25203e;color:#c8b8ff;border:1px solid #423761;border-radius:11px;flex:none;box-shadow:inset 0 0 16px #a282ff16}
+.brand-icon .icon{width:24px;height:24px}
+.brand h1{font-size:19px;letter-spacing:.035em;margin:0 0 3px;white-space:nowrap}
+.brand span{display:block;color:var(--dim);font:9px var(--mono);letter-spacing:.13em;white-space:nowrap}
+.main-nav,.header-actions{display:flex;align-items:center;gap:8px}
+.header-actions{justify-content:flex-end}
+.nav-item,.button{display:inline-flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap;font-size:13px;font-weight:600;min-height:36px;padding:0 12px;border:1px solid transparent}
+.nav-item{color:var(--muted)}
+.nav-item.active{background:#25213d;border-color:#393151;color:#d0c1ff}
+.nav-item:hover,.button:hover,.tool:hover:not(:disabled){background:#252a40}
+.button{background:#171b2b;border-color:#2b324a}
+.save-button{color:#1c1431;background:#b6a1fa;border-color:#c0adfc;padding-inline:14px}
+.save-button:hover:not(:disabled){color:#1c1431;background:#c8b6ff}
+.studio{display:grid;grid-template-columns:202px minmax(0,1fr) 310px;min-height:640px;flex:1}
+.library,.inspector{background:var(--panel);min-width:0}
+.library{border-right:1px solid var(--line);display:flex;flex-direction:column}
+.pane-heading{padding:22px 18px 11px;display:flex;align-items:center;gap:9px;color:var(--muted)}
+.pane-heading h2,.truth-heading h2{color:var(--text);font-size:14px;margin:0;font-weight:650}
+.palette-intro{color:var(--dim);margin:0 18px 20px;font-size:11px}
+.palette-section{margin:0 12px 21px}
+.palette-section h3{color:var(--dim);font-size:11px;letter-spacing:.08em;font-weight:600;margin:0 6px 8px}
+.part-button{width:100%;min-height:42px;display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;margin:4px 0;padding:0 9px;background:#151a2b;border:1px solid #242c44;touch-action:none;user-select:none}
+.part-button:hover,.part-button.armed{background:#25223c;border-color:#625281}
+.part-glyph{width:26px;height:20px;display:block;color:var(--violet)}
+.part-button[data-part=switch] .part-glyph,.part-button[data-part=led] .part-glyph{color:#8acaff}
+.part-button strong{font-size:12px;font-weight:650}
+.part-button em{font:10px var(--mono);font-style:normal;color:var(--dim)}
+.palette-foot{margin-top:auto;padding:16px 13px;border-top:1px solid var(--line-soft)}
+.help-button{background:transparent;color:var(--muted);border-color:transparent;min-height:32px}
+.editor{min-width:0;display:flex;flex-direction:column;background:#101421}
+.project-bar{min-height:73px;border-bottom:1px solid var(--line);padding:13px 18px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.project-name{display:flex;gap:11px;min-width:0;align-items:center}
+.project-name>i{width:37px;height:37px;background:#1a2034;border:1px solid #2b344d;border-radius:8px;color:#b3a3f4}
+.project-caption{color:var(--dim);font-size:10px;letter-spacing:.08em;margin-bottom:2px}
+.title-button{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:660;max-width:100%;padding:0;text-align:left}
+.title-button>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.project-name>div{min-width:0}
+.title-button i{color:var(--dim)}
+.title-button .icon{width:12px;height:12px}
+.simulation-badge{display:flex;align-items:center;gap:7px;background:#192520;border:1px solid #2e4332;border-radius:6px;padding:7px 9px;color:#c7ed9c;font-size:11px;white-space:nowrap}
+.simulation-badge span,.live-tag b{display:block;width:6px;height:6px;border-radius:50%;background:var(--lime);box-shadow:0 0 9px #c5f47770}
+.simulation-badge.warning{background:#2d231d;border-color:#4c3524;color:#f2c785}
+.simulation-badge.warning span{background:var(--amber)}
+.tools{min-height:46px;border-bottom:1px solid var(--line);display:flex;align-items:center;padding:0 12px;background:#131727;gap:10px}
+.tool-group{display:flex;align-items:center;gap:3px}
+.tool-group+.tool-group{border-left:1px solid var(--line);padding-left:9px}
+.tool{display:inline-grid;place-items:center;color:var(--muted);padding:0;min-width:30px;height:30px;border:1px solid transparent}
+.tool.selected{color:#d4c4ff;background:#2b2446;border-color:#463965}
+.tool-tip{color:var(--dim);font-size:11px;margin-left:auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board-shell{position:relative;flex:1;min-height:415px;background:var(--canvas);isolation:isolate;overflow:hidden}
+#board{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none;user-select:none;overflow:hidden}
+#board.panning,#board.panning *{cursor:grab}
+#board.panning.grab,#board.panning.grab *{cursor:grabbing}
+#board.placing{cursor:crosshair}
+.canvas-note{position:absolute;top:17px;left:17px;display:flex;align-items:center;gap:7px;padding:7px 9px;border:1px solid #2a344d;border-radius:6px;background:#111726e8;color:var(--muted);font-size:11px;pointer-events:none}
+.canvas-note .icon{width:14px;height:14px;color:var(--violet)}
+.board-bottom{position:absolute;bottom:14px;left:15px;right:15px;display:flex;align-items:center;justify-content:space-between;gap:7px;pointer-events:none}
+.legend,.zoom{display:flex;align-items:center;gap:10px;background:#111726ee;border:1px solid #2a344d;border-radius:7px;min-height:34px;color:#b8c1d8;padding:0 9px}
+.legend>span{font-size:10px;display:flex;gap:5px;align-items:center;white-space:nowrap}
+.swatch{display:block;width:11px;height:2px;border-radius:2px;background:currentColor}
+.swatch.high{color:var(--lime);box-shadow:0 0 7px #c5f47760}
+.swatch.low{color:var(--blue)}
+.swatch.unknown{color:var(--amber);background:none;border-top:2px dotted}
+.zoom{gap:1px;padding:1px 4px;pointer-events:auto}
+.zoom .fit{border-radius:0;border-left:1px solid var(--line);margin-left:4px}
+.zoom>span{font:10px var(--mono);min-width:35px;text-align:center}
+.editor-status,.footer{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#101421;color:var(--dim);font-size:11px}
+.editor-status{padding:0 14px;min-height:33px;border-top:1px solid var(--line)}
+.footer{min-height:35px;border-top:1px solid var(--line);padding:0 20px;background:#0e111c}
+.footer .icon{height:13px;width:13px}
+.version-label{font:10px var(--mono);letter-spacing:.12em}
+.inspector{border-left:1px solid var(--line)}
+.inspector-tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);padding:0 14px;min-height:48px;gap:10px}
+.inspector-tab{display:flex;align-items:center;justify-content:center;gap:7px;color:var(--dim);border-bottom:2px solid transparent;border-radius:0;font-size:12px;font-weight:600}
+.inspector-tab.active{color:#d3c4ff;border-bottom-color:#b6a0ff}
+.inspector-tab .icon{width:15px;height:15px}
+#activity{padding:17px 15px 16px;border-bottom:1px solid var(--line);min-height:227px}
+.lesson{background:linear-gradient(135deg,#211b36,#18192d 76%);border:1px solid #393052;border-radius:9px;padding:14px 12px}
+.lesson-meta{display:flex;align-items:center;gap:7px;color:#c7b7fc;font-size:11px;margin-bottom:7px}
+.lesson-meta .icon{width:13px;height:13px}
+.lesson h2{margin:0 0 8px;font-size:17px;font-weight:680}
+.lesson p,.activity-help{margin:0;color:#abb3cd;font-size:12px;line-height:1.65}
+.lesson-actions{display:flex;gap:7px;margin-top:13px}
+.lesson-actions .button{min-height:33px;padding:0 9px;font-size:12px}
+.lesson-actions .primary,.primary{background:#322853;border-color:#55427f;color:#e1d7ff}
+.task-nav{display:flex;justify-content:space-between;gap:4px;margin:9px 0 -3px}
+.text-link{display:inline-flex;align-items:center;gap:5px;color:#b7a4ff;font-size:11px;min-height:30px;padding:2px 2px}
+.text-link .icon{width:12px;height:12px}
+.feedback{padding-top:11px;margin-top:11px;border-top:1px solid #393052;line-height:1.6;font-size:12px;color:#e1cef8}
+.feedback.pass{color:var(--lime)}
+.feedback p{color:inherit}
+.feedback .checks{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+.checks span{font:11px var(--mono);border:1px solid #51476b;padding:4px 6px;border-radius:4px;color:#f4c295}
+.checks .pass{color:var(--lime);border-color:#44583a}
+.truth-pane{padding:17px 15px}
+.truth-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:13px}
+.truth-heading h2{display:flex;align-items:center;gap:7px}
+.truth-heading i{color:#a5aecb}
+.live-tag{display:flex;align-items:center;gap:6px;color:#b5cfad;font-size:10px}
+.live-tag b{width:5px;height:5px}
+.table-wrap{overflow:auto;border:1px solid #2b334a;border-radius:8px;max-height:343px}
+table{width:100%;border-collapse:collapse;text-align:center;font:12px var(--mono);font-variant-numeric:tabular-nums}
+th,td{padding:0 8px;height:31px;white-space:nowrap}
+th{color:#b6bfd8;background:#191e31;position:sticky;top:0}
+td{border-top:1px solid #252b3f;color:#aab4d0}
+td.out{color:#d0d9f1}
+td.out.high{color:var(--lime)}
+td.unknown{color:var(--amber)}
+tr.current td{background:#232c30}
+tr.current td:first-child{box-shadow:inset 2px 0 var(--lime)}
+tr[data-row]{cursor:pointer}
+tr[data-row]:hover td{background:#202941}
+.truth-note{color:var(--dim);font-size:11px;margin:9px 0 0;line-height:1.6}
+.trace-empty{padding:19px 11px;color:var(--muted);line-height:1.7;background:#15192b;border:1px dashed #36334e;border-radius:8px;font-size:12px}
+.trace-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:6px}
+.trace-head h2{font-size:14px;margin:0}
+.trace-list{list-style:none;padding:0;display:grid;gap:5px;max-height:223px;overflow:auto;margin:9px 0 0}
+.trace-list button{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;width:100%;text-align:left;padding:7px;border:1px solid #2a334b;background:#171c2e;font:11px var(--mono)}
+.trace-list button.current{border-color:#9b87db;color:#ded1ff}
+.trace-list b{color:var(--lime);font-weight:500}
+.wire{fill:none;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.wire.high,.junction.high{stroke:var(--lime);filter:drop-shadow(0 0 3px #a9f64165)}
+.wire.low,.junction.low{stroke:#769de1}
+.wire.unknown,.junction.unknown{stroke:#bd8e56;stroke-dasharray:5 5}
+.wire.preview{stroke:var(--violet);stroke-dasharray:5 5}
+.wire.selected{stroke-width:3.8;filter:drop-shadow(0 0 4px #aa99fb)}
+.wire-hit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
+.wire-hit:hover+.wire,.wire-hit:focus+.wire{stroke-width:4}
+.wire-pulse{fill:none;stroke:#efffd0;stroke-width:4;stroke-dasharray:.09 .91;stroke-linecap:round;animation:signal .55s both;filter:drop-shadow(0 0 5px var(--lime));pointer-events:none}
+@keyframes signal{from{stroke-dashoffset:1.1;opacity:0}12%,87%{opacity:1}to{stroke-dashoffset:0;opacity:0}}
+.node{cursor:move}
+.node-outline{fill:#171d30;stroke:#455273;stroke-width:1.25}
+.node:hover>.node-outline,.node:focus-visible>.node-outline,.node.selected>.node-outline{stroke:#bdaaff;stroke-width:1.9}
+.node.trace>.node-outline{stroke:var(--lime);stroke-width:2.2}
+.node-head{fill:#232e46;pointer-events:none}
+.node.gate .node-head{fill:#2b2447}
+.node.out .node-head{fill:#223649}
+.node-kicker,.node-label,.node-bit,.pin-letter,.board-label{font-family:var(--mono);pointer-events:none}
+.node-kicker{font-size:9px;letter-spacing:.07em;fill:#bec8df}
+.node-label{font-size:11px;font-weight:700;fill:#edf0fb}
+.node-bit{font-size:13px;font-weight:700;fill:#a9bde9}
+.node-bit.high{fill:var(--lime)}
+.node-bit.unknown{fill:#f2b777}
+.pin-letter{fill:#aab7d3;font-size:9px}
+.pin{cursor:crosshair}
+.pin-target{fill:transparent}
+.pin-ring{fill:#131827;stroke:#8fa3c7;stroke-width:1.5;pointer-events:none}
+.pin-ring.high{stroke:#e1ff9a;fill:#a6d659}
+.pin-ring.low{stroke:#85a9e5;fill:#314c77}
+.pin-ring.unknown{stroke:#e3aa66;fill:#624329}
+.pin:hover .pin-ring,.pin.armed .pin-ring,.pin:focus .pin-ring{stroke:#eee1ff;stroke-width:2.6}
+.switch-toggle{cursor:pointer}
+.switch-case{fill:#2d3a54;stroke:#597293}
+.switch-case.high{fill:#344724;stroke:#8eb65b}
+.switch-toggle:hover .switch-case,.switch-toggle:focus .switch-case{stroke:#ede7ff;stroke-width:2}
+.led-light{fill:#334251;stroke:#7897b9;stroke-width:1.4}
+.led-light.high{fill:#d4ff91;stroke:#f3ffe0;filter:drop-shadow(0 0 7px #b8fa75)}
+.led-light.unknown{fill:#493b2b;stroke:#d3a66d}
+.gate-mark{color:#c0aeff}
+.board-label{fill:#8590b1;font-size:10px;letter-spacing:.14em}
+.board-empty{fill:#8390af;font:13px var(--mono);pointer-events:none}
+.drag-ghost{position:fixed;z-index:8;pointer-events:none;display:flex;align-items:center;gap:8px;padding:6px 10px;background:#25223c;color:#e2d5ff;border:1px solid #74629d;border-radius:7px;box-shadow:0 6px 18px #0008;font:12px var(--mono)}
+.toast{position:fixed;bottom:48px;left:50%;transform:translateX(-50%);z-index:6;width:max-content;max-width:calc(100vw - 24px);padding:10px 14px;border:1px solid #544974;border-radius:8px;background:#232039;color:#eee3ff;box-shadow:0 8px 26px #0008;font-size:13px}
+dialog{width:min(650px,calc(100vw - 22px));max-height:calc(100dvh - 34px);color:var(--text);background:#15192a;border:1px solid #414966;border-radius:12px;padding:0;box-shadow:0 20px 80px #0009}
+dialog::backdrop{background:#050711b5}
+.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 18px;border-bottom:1px solid var(--line)}
+.dialog-head h2{font-size:17px;margin:0}
+.dialog-body{padding:16px 18px}
+.dialog-body p{line-height:1.7;color:var(--muted)}
+.dialog-actions{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.dialog-body form{display:grid;gap:11px}
+.dialog-body input:not([type=file]){width:100%;padding:9px 10px;background:#111422;color:var(--text);border:1px solid #414966}
+.dialog-body form .button{justify-self:end}
+.saved-list,.chapter-list{display:grid;gap:8px;padding:0;list-style:none}
+.saved-list li{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1a2032;padding:7px 9px;border-radius:6px}
+.saved-list small{color:var(--dim);display:block;margin-top:4px}
+.saved-list div:last-child{display:flex;gap:4px}
+.chapter{border:1px solid #303852;border-radius:7px;padding:8px 10px;background:#1b2034}
+.chapter summary{cursor:pointer;font-weight:600}
+.chapter summary span{color:var(--dim);font-size:11px;float:right;margin:2px 2px 0 8px}
+.chapter p{margin:7px 3px;font-size:12px}
+kbd{font:11px var(--mono);border:1px solid #434b66;border-radius:4px;padding:2px 4px;background:#191f33}
+@media(min-width:1200px){.studio{grid-template-columns:216px minmax(0,1fr) 328px}.palette-section{margin-inline:15px}.pane-heading{padding-inline:20px}.palette-intro{margin-inline:20px}.project-bar{padding-inline:21px}.tools{padding-inline:16px}#activity,.truth-pane{padding-inline:18px}}
+@media(max-width:1000px){.studio{grid-template-columns:155px minmax(0,1fr) 252px}.part-button{padding:0 6px}.part-button em{display:none}.palette-intro{margin-inline:12px}.tool-tip{display:none}.masthead{padding-inline:14px}}
+@media(max-width:740px){.masthead{display:flex;flex-wrap:wrap;min-height:0;padding:10px 11px 7px;gap:7px}.brand{flex:1}.brand h1{font-size:15px}.brand span{font-size:8px}.brand-icon{width:36px;height:36px}.main-nav{order:3;width:100%;gap:6px}.nav-item{min-height:32px}.header-actions{gap:5px}.header-actions .button{gap:5px;padding-inline:8px;min-height:33px}.studio{display:flex;flex-direction:column}.library{border-right:0;border-bottom:1px solid var(--line);padding:5px 7px;display:flex;flex-direction:row;align-items:center;gap:5px}.pane-heading,.palette-intro,.palette-foot{display:none}#palette{width:100%;display:flex;overflow:auto;gap:4px;padding:2px 1px 5px}.palette-section{display:contents}.palette-section h3{display:none}.part-button{display:flex;width:auto;min-height:36px;flex:none;margin:0;gap:4px;touch-action:pan-x}.part-glyph{width:20px}.part-button strong{font-size:11px}.project-bar{min-height:56px;padding:8px 10px}.title-button{font-size:14px}.tools{min-height:39px;padding:0 7px;gap:6px}.board-shell{min-height:390px;height:52dvh}.canvas-note{top:8px;left:8px}.board-bottom{bottom:8px;left:8px;right:8px}.legend{gap:7px;padding:0 6px}.inspector{border-left:0;border-top:1px solid var(--line)}#activity{min-height:0}.truth-pane{padding-bottom:20px}.footer{padding:0 10px}.table-wrap{max-height:270px}}
+@media(prefers-reduced-motion:reduce){.wire-pulse{animation:none;opacity:0}}
+.guide-launch:not(.active){color:#e3c78d}
+.guide-banner{background:#161827;border-bottom:1px solid #383247;padding:20px clamp(14px,5vw,64px)}
+.guide-content{max-width:980px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px 24px}
+.guide-top{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.guide-progress{color:#f1d598;font-size:12px;font-weight:650;display:flex;align-items:center;gap:8px}
+.guide-progress .icon{width:15px;height:15px}
+.guide-progress-bars{display:flex;gap:4px}
+.guide-progress-bars i{display:block;width:16px;height:3px;border-radius:3px;background:#443d49}
+.guide-progress-bars i.reached{background:#e9c987}
+.guide-content h2{margin:0 0 6px;font-size:clamp(19px,2.7vw,28px);line-height:1.3;letter-spacing:.01em}
+.guide-content p{margin:0;color:#c8cde0;line-height:1.65;font-size:14px;max-width:54ch}
+.guide-content .guide-choices{display:flex;flex-wrap:wrap;gap:7px}
+.guide-choice:first-child{background:#eac985;border-color:#eac985;color:#261d17}
+.guide-choice:first-child:hover:not(:disabled){background:#f5dca7;color:#261d17}
+.guide-content .guide-exit{color:#c1c5d8;min-height:30px}
+.guide-mark{fill:none;stroke:#f8d994;stroke-width:2.2;filter:drop-shadow(0 0 5px #ffd78986);pointer-events:none}
+.guide-active .studio{grid-template-columns:minmax(0,1fr);min-height:0}
+.guide-active .library,.guide-active .inspector,.guide-active .project-bar,.guide-active .tools,.guide-active .header-actions,.guide-active .canvas-note,.guide-active .editor-status{display:none}
+.guide-active .masthead{grid-template-columns:1fr auto 1fr}
+.guide-active .board-shell{min-height:390px}
+.guide-active .node{cursor:default}
+.guide-active .node:hover>.node-outline{stroke:#455273;stroke-width:1.25}
+.half-prompt{border:1px solid #514465;border-radius:6px;padding:9px;margin-top:10px;background:#1d1c31}
+.half-prompt .lesson-actions{margin-top:6px;flex-wrap:wrap}
+.half-prompt .button{font-family:var(--mono);min-height:30px}
+@media(max-width:740px){
+  .masthead .nav-item{padding-inline:8px;gap:5px}
+  .nav-item .icon{width:14px;height:14px}
+  .guide-banner{padding:12px 12px 13px}
+  .guide-content{grid-template-columns:1fr;gap:6px}
+  .guide-top{gap:5px}
+  .guide-content p{font-size:13px}
+  .guide-content .guide-choices{margin-top:3px}
+  .guide-active .board-shell{min-height:348px;height:46dvh}
+}
+.wire-tool{display:inline-flex;align-items:center;gap:5px;padding:0 7px;flex:none;white-space:nowrap;background:#26203a;border-color:#4c3e68;color:#dccbfa;font-size:12px}
+.canvas-note{max-width:calc(100% - 16px)}
+.canvas-note #canvas-note{min-width:0;overflow-wrap:anywhere}
+.canvas-note.wiring{background:#251e3a;border-color:#75619d;color:#eadcff}
+.wire-cancel{flex:none;pointer-events:auto;background:#3d3254;color:#ebdfff;padding:4px 6px;font-size:11px}
+.pin-armed{fill:none;stroke:#e7d4ff;stroke-width:2;vector-effect:non-scaling-stroke;pointer-events:none}
+.wire.preview{vector-effect:non-scaling-stroke}
+#wire-form select{width:100%;min-height:40px;padding:8px;color:var(--text);background:#111422;border:1px solid #414966;border-radius:7px;font:inherit}
+#wire-form-error{color:#f6bd8b;font-size:13px}
+#wire-form-error:empty{display:none}
+.guide-mark{vector-effect:non-scaling-stroke}
+@media(max-width:360px){.tools{gap:4px}.tool-group+.tool-group{padding-left:5px}.wire-tool{padding-inline:5px}}
+
+</style>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <div class="brand-icon" data-icon="chip"></div>
+      <div><h1>从沙子到计算机</h1><span>FROM SAND TO COMPUTER</span></div>
+    </div>
+    <nav class="main-nav" aria-label="主导航">
+      <button class="nav-item active" data-action="bench" aria-current="page"><i data-icon="board"></i>工作台</button>
+      <button class="nav-item guide-launch" data-action="start-guide"><i data-icon="bulb"></i>新手跟做</button>
+      <button class="nav-item" data-action="roadmap"><i data-icon="book"></i>学习路线</button>
+    </nav>
+    <div class="header-actions">
+      <button class="button project-files" data-action="files"><i data-icon="folder"></i><span>工程</span></button>
+      <button class="button save-button" data-action="save"><i data-icon="save"></i><span>保存</span></button>
+    </div>
+  </header>
+
+  <main class="studio">
+    <aside class="library" aria-label="元件库">
+      <div class="pane-heading"><i data-icon="layers"></i><h2>元件库</h2></div>
+      <p class="palette-intro">拖入画布，或点击后选位置</p>
+      <div id="palette"></div>
+      <div class="palette-foot">
+        <button data-action="help" class="button help-button"><i data-icon="help"></i> 操作指南</button>
+      </div>
+    </aside>
+
+    <section class="editor" aria-label="电路编辑器">
+      <div class="project-bar">
+        <div class="project-name">
+          <i data-icon="circuit"></i>
+          <div><div class="project-caption">电路工作台</div><button class="title-button" data-action="rename-project" title="重命名工程"><span id="project-name"></span><i data-icon="edit"></i></button></div>
+        </div>
+        <div class="simulation-badge" id="sim-status"><span></span>仿真运行中</div>
+      </div>
+      <section class="guide-banner" id="guide" aria-label="新手跟做" hidden></section>
+      <div class="tools" role="toolbar" aria-label="编辑工具">
+        <div class="tool-group">
+          <button class="tool selected" data-action="select" title="选择 / 连线 (V)" aria-label="选择 / 连线" aria-pressed="true"><i data-icon="cursor"></i></button>
+          <button class="tool" data-action="pan" title="平移画布 (H)" aria-label="平移画布" aria-pressed="false"><i data-icon="hand"></i></button>
+        </div>
+        <div class="tool-group">
+          <button class="tool" data-action="undo" title="撤销 (Ctrl+Z)" aria-label="撤销"><i data-icon="undo"></i></button>
+          <button class="tool" data-action="redo" title="重做 (Ctrl+Shift+Z)" aria-label="重做"><i data-icon="redo"></i></button>
+        </div>
+        <div class="tool-group">
+          <button class="tool" data-action="duplicate" title="复制元件 (Ctrl+D)" aria-label="复制元件"><i data-icon="copy"></i></button>
+          <button class="tool" data-action="rename-node" title="重命名元件 (F2)" aria-label="重命名元件"><i data-icon="edit"></i></button>
+          <button class="tool" data-action="delete" title="删除选中项 (Delete)" aria-label="删除选中项"><i data-icon="trash"></i></button>
+        </div>
+        <button class="tool wire-tool" data-action="wire-form" title="按元件名称接线" aria-label="按名称接线"><i data-icon="wire"></i>接线</button>
+        <span id="tool-tip" class="tool-tip"></span>
+      </div>
+      <div id="board-shell" class="board-shell">
+        <svg id="board" aria-label="接线画布" tabindex="0" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="canvas-note"><i data-icon="wire"></i><span id="canvas-note" aria-live="polite">先点输出端，再点输入端</span><button class="wire-cancel" data-action="cancel-wire" hidden>取消接线</button></div>
+        <div class="board-bottom">
+          <div class="legend" aria-label="电平图例"><span><b class="swatch high"></b>1 高</span><span><b class="swatch low"></b>0 低</span><span><b class="swatch unknown"></b>X 未知</span></div>
+          <div class="zoom" role="group" aria-label="视图缩放">
+            <button class="tool" data-action="zoom-out" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button>
+            <span id="zoom-label">100%</span>
+            <button class="tool" data-action="zoom-in" title="放大" aria-label="放大"><i data-icon="plus"></i></button>
+            <button class="tool fit" data-action="fit" title="适配画布" aria-label="适配画布"><i data-icon="fit"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="editor-status"><span id="selection-status"></span><span id="counts"></span></div>
+    </section>
+
+    <aside class="inspector" aria-label="实验观察">
+      <div class="inspector-tabs" role="group" aria-label="观察面板">
+        <button data-action="lesson-tab" class="inspector-tab active" aria-pressed="true"><i data-icon="target"></i>实验任务</button>
+        <button data-action="trace-tab" class="inspector-tab" aria-pressed="false"><i data-icon="pulse"></i>信号追踪</button>
+      </div>
+      <section id="activity"></section>
+      <section class="truth-pane" aria-label="实时真值表">
+        <div class="truth-heading"><h2><i data-icon="table"></i>真值表</h2><span class="live-tag"><b></b>实时</span></div>
+        <div id="truth"></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer"><span><i data-icon="chip"></i> 理想数字逻辑模型</span><span id="storage-status" role="status"></span><span class="version-label">LAB / v0.3</span></footer>
+  <div id="drag-ghost" class="drag-ghost" aria-hidden="true" hidden></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head"><h2 id="dialog-title"></h2><button class="tool" data-action="close" aria-label="关闭"><i data-icon="close"></i></button></div>
+    <div id="dialog-body" class="dialog-body"></div>
+  </dialog>
+  <input id="import-file" type="file" accept=".json,application/json" hidden>
+  <script>
+(() => {
+"use strict";
+const modules = Object.create(null);
+modules["./model.js"] = (() => {
+const PARTS = Object.freeze({
+  switch: { name: '开关', inputs: [], output: true, prefix: 'IN' },
+  led: { name: 'LED', inputs: ['IN'], output: false, prefix: 'OUT' },
+  and: { name: 'AND', inputs: ['A', 'B'], output: true, prefix: 'AND', rule: '两路都是 1 时输出 1。' },
+  or: { name: 'OR', inputs: ['A', 'B'], output: true, prefix: 'OR', rule: '至少一路是 1 时输出 1。' },
+  not: { name: 'NOT', inputs: ['A'], output: true, prefix: 'NOT', rule: '将 0 变成 1，将 1 变成 0。' },
+  nand: { name: 'NAND', inputs: ['A', 'B'], output: true, prefix: 'NAND', rule: '只有两路都是 1 时输出 0。' },
+  nor: { name: 'NOR', inputs: ['A', 'B'], output: true, prefix: 'NOR', rule: '只有两路都是 0 时输出 1。' },
+  xor: { name: 'XOR', inputs: ['A', 'B'], output: true, prefix: 'XOR', rule: '两路电平不同时输出 1。' },
+});
+const TASK_IDS = ['and', 'half'];
+const LIMIT = 250;
+const pinKey = (id, pin) => id + ':' + pin;
+const samePin = (first, second) => Boolean(first && second && first.id === second.id && first.pin === second.pin);
+const newId = () => globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2);
+
+function emptyCircuit(name = '未命名电路', task = null) {
+  return { version: 1, name, task, nodes: [], wires: [] };
+}
+
+function part(type, label, x, y, value = 0, id = newId()) {
+  return { id, type, label, x, y, ...(type === 'switch' ? { value } : {}) };
+}
+
+function endpoints(nodes, from, to) {
+  return nodes.get(from.id) && nodes.get(to.id) &&
+    PARTS[nodes.get(from.id).type].output && from.pin === 'OUT' &&
+    PARTS[nodes.get(to.id).type].inputs.includes(to.pin);
+}
+
+function decodeCircuit(value) {
+  if (typeof value === 'string') value = JSON.parse(value);
+  const name = value?.name;
+  if (value?.version !== 1 || typeof name !== 'string' || !name.trim() || name.length > 72 ||
+      !Array.isArray(value.nodes) || !Array.isArray(value.wires) ||
+      value.nodes.length > LIMIT || value.wires.length > LIMIT * 2 ||
+      (value.task != null && !TASK_IDS.includes(value.task))) {
+    throw new Error('无法读取此工程。请选择由本实验室导出的 v1 JSON 文件。');
+  }
+  const circuit = emptyCircuit(name.trim(), value.task ?? null);
+  const nodes = new Map();
+  const validId = id => typeof id === 'string' && /^[A-Za-z0-9_-]{1,72}$/.test(id);
+  for (const n of value.nodes) {
+    if (!n || !validId(n.id) || nodes.has(n.id) || !Object.hasOwn(PARTS, n.type) ||
+        typeof n.label !== 'string' || !n.label.trim() || n.label.length > 24 ||
+        ![n.x, n.y].every(point => Number.isFinite(point) && Math.abs(point) <= 50000) ||
+        (n.type === 'switch' && ![0, 1].includes(n.value))) {
+      throw new Error('工程中有不支持或重复的元件。');
+    }
+    const cleaned = part(n.type, n.label.trim(), n.x, n.y, n.value, n.id);
+    nodes.set(n.id, cleaned);
+    circuit.nodes.push(cleaned);
+  }
+  const wireIds = new Set();
+  const driven = new Set();
+  for (const wire of value.wires) {
+    if (!wire || !validId(wire.id) || wireIds.has(wire.id) || !wire.from || !wire.to ||
+        !endpoints(nodes, wire.from, wire.to) || driven.has(pinKey(wire.to.id, wire.to.pin))) {
+      throw new Error('工程中有无效导线，或同一个输入接了多个输出。');
+    }
+    wireIds.add(wire.id);
+    driven.add(pinKey(wire.to.id, wire.to.pin));
+    circuit.wires.push({ id: wire.id, from: { id: wire.from.id, pin: 'OUT' }, to: { id: wire.to.id, pin: wire.to.pin } });
+  }
+  return circuit;
+}
+
+function connect(circuit, from, to) {
+  const nodes = new Map(circuit.nodes.map(node => [node.id, node]));
+  if (!endpoints(nodes, from, to)) return { error: '请连接一个输出引脚和一个输入引脚。' };
+  if (circuit.wires.some(w => w.to.id === to.id && w.to.pin === to.pin)) {
+    return { error: '这个输入已有导线。先删除原来的导线，再连接。' };
+  }
+  const downstream = new Map();
+  for (const wire of circuit.wires) {
+    if (!downstream.has(wire.from.id)) downstream.set(wire.from.id, []);
+    downstream.get(wire.from.id).push(wire.to.id);
+  }
+  const pending = [to.id];
+  const seen = new Set();
+  while (pending.length) {
+    const next = pending.pop();
+    if (next === from.id) return { error: '这根线会形成组合逻辑回路，连接已取消。' };
+    if (seen.has(next)) continue;
+    seen.add(next);
+    pending.push(...(downstream.get(next) ?? []));
+  }
+  return { wire: { id: newId(), from, to } };
+}
+
+function planConnection(circuit, from, to) {
+  const existing = circuit.wires.find(wire => samePin(wire.to, to));
+  if (existing && samePin(existing.from, from)) return { existing };
+  const base = existing ? { ...circuit, wires: circuit.wires.filter(wire => wire !== existing) } : circuit;
+  const planned = connect(base, from, to);
+  return planned.error ? planned : { wires: [...base.wires, planned.wire], wire: planned.wire, replaced: existing };
+}
+
+return { PARTS, TASK_IDS, LIMIT, pinKey, samePin, newId, emptyCircuit, part, endpoints, decodeCircuit, connect, planConnection };
+})();
+modules["./simulator.js"] = (() => {
+const { PARTS, pinKey } = modules["./model.js"];
+
+const UNKNOWN = 'X';
+
+const invert = value => value === UNKNOWN ? UNKNOWN : 1 - value;
+const both = (a, b) => a === 0 || b === 0 ? 0 : a === 1 && b === 1 ? 1 : UNKNOWN;
+const either = (a, b) => a === 1 || b === 1 ? 1 : a === 0 && b === 0 ? 0 : UNKNOWN;
+
+const GATES = {
+  and: both,
+  or: either,
+  not: invert,
+  nand: (a, b) => invert(both(a, b)),
+  nor: (a, b) => invert(either(a, b)),
+  xor: (a, b) => a === UNKNOWN || b === UNKNOWN ? UNKNOWN : a ^ b,
+};
+
+function cycleMembers(blocked, outgoing) {
+  const members = new Set();
+  for (const start of blocked) {
+    const queue = outgoing.get(start).map(wire => wire.to.id);
+    const seen = new Set();
+    for (let i = 0; i < queue.length; i++) {
+      const id = queue[i];
+      if (id === start) {
+        members.add(start);
+        break;
+      }
+      if (seen.has(id) || !blocked.has(id)) continue;
+      seen.add(id);
+      queue.push(...outgoing.get(id).map(wire => wire.to.id));
+    }
+  }
+  return members;
+}
+
+function compile(circuit) {
+  const nodes = new Map(circuit.nodes.map(node => [node.id, node]));
+  const incoming = new Map();
+  const outgoing = new Map(circuit.nodes.map(node => [node.id, []]));
+  const indegree = new Map(circuit.nodes.map(node => [node.id, 0]));
+  for (const wire of circuit.wires) {
+    incoming.set(pinKey(wire.to.id, wire.to.pin), wire);
+    outgoing.get(wire.from.id).push(wire);
+    indegree.set(wire.to.id, indegree.get(wire.to.id) + 1);
+  }
+  const order = [...indegree].filter(([, count]) => count === 0).map(([id]) => id);
+  for (let i = 0; i < order.length; i++) {
+    for (const wire of outgoing.get(order[i])) {
+      const to = wire.to.id;
+      const count = indegree.get(to) - 1;
+      indegree.set(to, count);
+      if (!count) order.push(to);
+    }
+  }
+  const blocked = new Set([...indegree].filter(([, count]) => count > 0).map(([id]) => id));
+  return {
+    nodes, incoming, outgoing, order, blocked, cycles: cycleMembers(blocked, outgoing),
+    inputs: circuit.nodes.filter(node => node.type === 'switch'),
+    outputs: circuit.nodes.filter(node => node.type === 'led'),
+  };
+}
+
+function evaluate(graph, overrides = new Map()) {
+  const values = new Map();
+  const readInput = (id, pin) => {
+    const wire = graph.incoming.get(pinKey(id, pin));
+    return wire ? values.get(wire.from.id) ?? UNKNOWN : UNKNOWN;
+  };
+  for (const id of graph.order) {
+    const node = graph.nodes.get(id);
+    const args = PARTS[node.type].inputs.map(pin => readInput(id, pin));
+    const value = node.type === 'switch' ? overrides.get(id) ?? node.value
+      : node.type === 'led' ? args[0] : GATES[node.type](...args);
+    values.set(id, value);
+  }
+  for (const id of graph.blocked) values.set(id, UNKNOWN);
+  return { values, readInput };
+}
+
+function truthTable(graph, inputs = graph.inputs, outputs = graph.outputs, maxInputs = 8) {
+  if (!inputs.length || !outputs.length || inputs.length > maxInputs) return null;
+  return Array.from({ length: 2 ** inputs.length }, (_, index) => {
+    const bits = inputs.map((_, i) => (index >> (inputs.length - i - 1)) & 1);
+    const result = evaluate(graph, new Map(inputs.map((node, i) => [node.id, bits[i]])));
+    return { bits, values: outputs.map(node => result.values.get(node.id)) };
+  });
+}
+
+function propagation(graph, before, after) {
+  const levels = new Map();
+  const waves = [];
+  for (const id of graph.order) {
+    const oldValue = before.values.get(id);
+    const newValue = after.values.get(id);
+    if (oldValue === newValue) continue;
+    const sources = PARTS[graph.nodes.get(id).type].inputs
+      .map(pin => graph.incoming.get(pinKey(id, pin))?.from.id)
+      .filter(source => levels.has(source));
+    const level = sources.length ? Math.max(...sources.map(source => levels.get(source))) + 1 : 0;
+    levels.set(id, level);
+    waves.push({ id, level, oldValue, newValue });
+  }
+  return waves.sort((first, second) => first.level - second.level);
+}
+
+return { UNKNOWN, GATES, compile, evaluate, truthTable, propagation };
+})();
+modules["./tasks.js"] = (() => {
+const { emptyCircuit, part } = modules["./model.js"];
+const { truthTable, UNKNOWN } = modules["./simulator.js"];
+
+const TASKS = {
+  and: {
+    title: '双输入 AND', inputs: ['A', 'B'], outputs: ['Y'],
+    goal: '让 Y 只在 A、B 都是 1 时亮起。',
+    expected: (a, b) => [a & b],
+    hints: [
+      '如果 A 已经是 1，B 从 0 变成 1 时，Y 应该怎样变化？',
+      '比较 A、B 的四种组合。只有哪一行能让 Y 亮？',
+      '从元件库拖出 AND 门。它有两个输入和一个输出，哪一端应该接 Y？',
+    ],
+  },
+  half: {
+    title: '搭建半加器', inputs: ['A', 'B'], outputs: ['SUM', 'CARRY'],
+    goal: '把 A、B 相加，用 SUM 表示个位，用 CARRY 表示进位。',
+    expected: (a, b) => [a ^ b, a & b],
+    hints: [
+      '在二进制里，1 + 1 = 10。此时 SUM 和 CARRY 各是多少？',
+      '比较 01 与 10，再比较 00 与 11。SUM 在哪两种组合中为 1？',
+      '试试 XOR 和 AND 的真值表。哪一个的输出与 SUM 一致？CARRY 呢？',
+    ],
+  },
+};
+
+const CHAPTERS = [
+  ['半导体', '硅与掺杂', '比较纯硅、P 型和 N 型材料中的主要载流子。', '分类材料并解释多数载流子。'],
+  ['晶体管', 'MOSFET 作为受控开关', '切换栅极电平，观察理想 NMOS 与 PMOS 导通，再搭 CMOS 反相器。', '枚举输入，检查输出与电源短接。'],
+  ['逻辑门', '布尔运算与真值表', '切换开关，测试 AND、OR、NOT、NAND、NOR 和 XOR，再独立搭双输入 AND。', '对 A、B 的四种组合检查 Y。', 'and'],
+  ['组合逻辑', '二进制加法与选择', '搭半加器，通过后再搭全加器和多路选择器。', '对 A、B 的四种组合检查 SUM 和 CARRY。', 'half'],
+  ['时序逻辑', '时钟、锁存器与触发器', '逐拍切换时钟与 D，观察上升沿前后的 Q。', '对时钟波形和状态序列做逐拍比对。'],
+  ['存储系统', '寄存器、计数器与 RAM', '组合触发器和译码器，写入一个地址后从该地址读回。', '检查保持、复位、写使能与地址隔离。'],
+  ['运算单元', 'ALU 与状态位', '用选择信号切换加法、按位与和异或。', '比对结果、进位及零标志。'],
+  ['CPU', '8 位数据通路与控制', '连接程序计数器、指令寄存器、ALU 与存储，单步执行取指和执行。', '逐拍检查 PC、寄存器及存储写入。'],
+  ['程序', '机器指令与执行轨迹', '编写并运行一段短程序，例如相加后存回内存。', '比对程序输出、内存结果及停机条件。'],
+];
+
+function starter(task, demo = false) {
+  const circuit = emptyCircuit(demo ? '双输入 AND 示例' : TASKS[task].title, task);
+  circuit.nodes.push(
+    part('switch', 'A', 52, 104, demo ? 1 : 0, 'a'),
+    part('switch', 'B', 52, 256, 0, 'b'),
+  );
+  if (task === 'and') {
+    circuit.nodes.push(part('and', 'AND', 294, 180, 0, 'gate'), part('led', 'Y', 526, 180, 0, 'y'));
+    if (demo) {
+      circuit.wires.push(
+        { id: 'wire-a', from: { id: 'a', pin: 'OUT' }, to: { id: 'gate', pin: 'A' } },
+        { id: 'wire-b', from: { id: 'b', pin: 'OUT' }, to: { id: 'gate', pin: 'B' } },
+        { id: 'wire-y', from: { id: 'gate', pin: 'OUT' }, to: { id: 'y', pin: 'IN' } },
+      );
+    }
+  } else {
+    circuit.nodes.push(part('led', 'SUM', 526, 104, 0, 'sum'), part('led', 'CARRY', 526, 256, 0, 'carry'));
+  }
+  return circuit;
+}
+
+function checkTask(graph, task) {
+  const findPort = (ports, label) => {
+    const matching = ports.filter(node => node.label.toUpperCase() === label);
+    return matching.length === 1 ? matching[0] : null;
+  };
+  const inputs = task.inputs.map(label => findPort(graph.inputs, label));
+  const outputs = task.outputs.map(label => findPort(graph.outputs, label));
+  if (inputs.includes(null) || outputs.includes(null) ||
+      graph.inputs.length !== inputs.length || graph.outputs.length !== outputs.length) {
+    return { message: '检查端口名称和数量：开关 ' + task.inputs.join('、') + '，LED ' + task.outputs.join('、') + '。' };
+  }
+  if (graph.cycles.size) return { message: '电路含有组合回路。尝试移除形成回路的导线。' };
+  const rows = truthTable(graph, inputs, outputs).map(row => {
+    const expected = task.expected(...row.bits);
+    return { ...row, expected, ok: expected.every((value, i) => row.values[i] === value) };
+  });
+  const failed = rows.find(row => !row.ok);
+  if (!failed) return { rows, message: '通过 · 四组输入均正确。', passed: true };
+  const wrong = failed.values.findIndex((actual, i) => actual !== failed.expected[i]);
+  const label = task.outputs[wrong];
+  const actual = failed.values[wrong];
+  const input = 'A=' + failed.bits[0] + '、B=' + failed.bits[1] + ' 时，';
+  return {
+    rows, passed: false,
+    message: actual === UNKNOWN
+      ? input + label + ' 仍是 X。沿这个 LED 的输入往前找，哪里还没有确定电平？'
+      : input + label + ' 显示 ' + actual + '，期望 ' + failed.expected[wrong] + '。你会先检查哪一段？',
+  };
+}
+
+return { TASKS, CHAPTERS, starter, checkTask };
+})();
+modules["./storage.js"] = (() => {
+const { decodeCircuit, newId } = modules["./model.js"];
+
+const DRAFT_KEY = 'sand-to-computer:v1:draft';
+const SAVES_KEY = 'sand-to-computer:v1:saves';
+
+function writeDraft(storage, circuit) {
+  storage.setItem(DRAFT_KEY, JSON.stringify(circuit));
+}
+
+function readDraft(storage) {
+  const data = storage.getItem(DRAFT_KEY);
+  return data ? decodeCircuit(data) : null;
+}
+
+function listSaves(storage) {
+  const data = storage.getItem(SAVES_KEY);
+  if (!data) return [];
+  const saves = JSON.parse(data);
+  if (!Array.isArray(saves)) throw new Error('存档索引无法读取。');
+  return saves.map(save => ({ id: save.id, date: save.date, circuit: decodeCircuit(save.circuit) }));
+}
+
+function saveSnapshot(storage, circuit, name, now = new Date()) {
+  const saves = listSaves(storage);
+  if (saves.length >= 20) throw new Error('已保存 20 份本地存档，请移除一个旧存档或导出 JSON。');
+  const cleaned = decodeCircuit({ ...circuit, name });
+  const entry = { id: newId(), date: now.toISOString(), circuit: cleaned };
+  storage.setItem(SAVES_KEY, JSON.stringify([entry, ...saves]));
+  return entry;
+}
+
+function removeSnapshot(storage, id) {
+  storage.setItem(SAVES_KEY, JSON.stringify(listSaves(storage).filter(save => save.id !== id)));
+}
+
+return { DRAFT_KEY, SAVES_KEY, writeDraft, readDraft, listSaves, saveSnapshot, removeSnapshot };
+})();
+modules["./guide.js"] = (() => {
+const GUIDE_KEY = 'sand-to-computer:v1:first-lesson';
+
+const GUIDE_STEPS = {
+  predict: {
+    section: 1,
+    title: '拨动开关，灯会怎样？',
+    text: '左边是开关 A 和 B，右边的 Y 是小灯。0 表示关，1 表示开。现在 A 已开，B 还关着。如果把 B 打开，猜猜 Y 会怎样？',
+    choices: [['on', '会亮'], ['off', '还不亮'], ['unsure', '我想先试试']],
+    targets: [{ id: 'b', kind: 'switch' }, { id: 'y', kind: 'led' }],
+  },
+  toggle: {
+    section: 1,
+    title: '点一下开关 B',
+    text: '找到左下方标着 B 的方框，点金色框里的拨杆，把 0 变成 1。然后看看右边的 Y。',
+    targets: [{ id: 'b', kind: 'switch' }],
+  },
+  observe: {
+    section: 1,
+    title: '两个开关都打开，灯亮了',
+    text: 'A 和 B 都变成了 1。中间的 AND（与门）检查这两个输入都为 1，就向右边的 Y 送出 1。',
+    choices: [['practice', '试着接一根线']],
+    targets: [{ id: 'y', kind: 'led' }],
+  },
+  source: {
+    section: 2,
+    title: '先选 AND 的输出端',
+    text: '我拆下了 AND 到 Y 的线。点图里 AND 右边的金色圆圈，或用下面的按钮。信号从这里送出去。',
+    targets: [{ id: 'gate', kind: 'pin', pin: 'OUT' }],
+  },
+  sink: {
+    section: 2,
+    title: '再选小灯 Y 的输入端',
+    text: '起点已经选好。点图里 Y 左边的金色圆圈，或用下面的按钮。小灯从这里收到信号。',
+    targets: [{ id: 'y', kind: 'pin', pin: 'IN' }],
+  },
+  connected: {
+    section: 2,
+    title: '线接上了，Y 又亮了',
+    text: '信号沿着导线从 AND 的输出到达 Y 的输入。以后布线时，可以先找信号从哪里出来，再找谁需要接收它。',
+    choices: [['compare', '再试一个输入组合']],
+    targets: [{ id: 'y', kind: 'led' }],
+  },
+  compare: {
+    section: 3,
+    title: '把 B 从 1 拨回 0',
+    text: '继续保持 A 为 1。只把 B 拨回 0，看看刚接好的灯还会不会亮。',
+    targets: [{ id: 'b', kind: 'switch' }],
+  },
+  done: {
+    section: 4,
+    title: '你做完了第一条电路实验',
+    text: 'B 变回 0 后，Y 熄灭了。你验证了 AND 的一条规律：两个输入都为 1，输出才为 1。用同样的方法，你可以再试试 A=0、B=1。',
+    choices: [['finish', '回到工作台'], ['finish-half', '试试半加器']],
+    targets: [{ id: 'y', kind: 'led' }],
+  },
+};
+
+function nextGuideStep(step, event, actual) {
+  if (step === 'predict' && GUIDE_STEPS.predict.choices.some(([choice]) => event === choice)) return 'toggle';
+  if (step === 'toggle' && event === 'b' && actual === 1) return 'observe';
+  if (step === 'observe' && event === 'practice') return 'source';
+  if (step === 'source' && event === 'gate-OUT') return 'sink';
+  if (step === 'sink' && event === 'y-IN' && actual === 1) return 'connected';
+  if (step === 'connected' && event === 'compare') return 'compare';
+  if (step === 'compare' && event === 'b' && actual === 0) return 'done';
+  return step;
+}
+
+return { GUIDE_KEY, GUIDE_STEPS, nextGuideStep };
+})();
+modules["./graphics.js"] = (() => {
+const { PARTS, pinKey, samePin } = modules["./model.js"];
+
+const ICONS = {
+  chip: '<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 3v3m6-3v3m-6 12v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3m-11-4 2-2 2 2v2l-2 2-2-2z"/>',
+  board: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 8h18M8 8v12m4-7h5m-5 3h3"/>',
+  book: '<path d="M12 6a8 8 0 0 0-9-1v14a8 8 0 0 1 9 1 8 8 0 0 1 9-1V5a8 8 0 0 0-9 1Zm0 0v14"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>',
+  save: '<path d="M5 3h12l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M7 3v6h9V3M7 21v-8h10v8"/>',
+  layers: '<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>',
+  help: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9a2.7 2.7 0 1 1 4.3 2.1C12.5 12 12 12.3 12 14m0 3h.01"/>',
+  circuit: '<circle cx="5" cy="7" r="2"/><circle cx="5" cy="17" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 7h4v10H7m4-5h6"/>',
+  edit: '<path d="m4 16-1 5 5-1L20 8a2 2 0 0 0-4-4ZM14 6l4 4"/>',
+  cursor: '<path d="m5 3 14 10-7 1-4 6z"/>',
+  hand: '<path d="M8 13V6a1.5 1.5 0 0 1 3 0v5-7a1.5 1.5 0 0 1 3 0v7-5a1.5 1.5 0 0 1 3 0v6-3a1.5 1.5 0 0 1 3 0v6a6 6 0 0 1-6 6h-2c-2 0-3.5-1-4.7-2.5L4 14a1.5 1.5 0 0 1 2.2-2Z"/>',
+  undo: '<path d="M9 5 4 10l5 5m-5-5h10a5 5 0 0 1 0 10h-2"/>',
+  redo: '<path d="m15 5 5 5-5 5m5-5H10a5 5 0 0 0 0 10h2"/>',
+  copy: '<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/>',
+  trash: '<path d="M3 6h18M9 6V3h6v3m4 0-1 14H6L5 6m5 4v6m4-6v6"/>',
+  wire: '<circle cx="4" cy="6" r="2"/><circle cx="20" cy="18" r="2"/><path d="M6 6h6v12h6"/>',
+  minus: '<path d="M5 12h14"/>',
+  plus: '<path d="M5 12h14m-7-7v14"/>',
+  fit: '<path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><rect x="9" y="9" width="6" height="6" rx="1"/>',
+  target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  pulse: '<path d="M2 12h5l3-7 4 14 3-7h5"/>',
+  table: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18m-18 5h18M9 9v11m6-11v11"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  bulb: '<path d="M9 18h6m-5 3h4M8 15a6 6 0 1 1 8 0l-1 2H9z"/>',
+  check: '<path d="m5 12 4 4L19 6"/>',
+  arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  download: '<path d="M12 3v12m-5-5 5 5 5-5m3 6v4H4v-4"/>',
+  upload: '<path d="M12 16V4m-5 5 5-5 5 5m3 7v4H4v-4"/>',
+};
+function icon(name) {
+  return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">' + (ICONS[name] ?? '') + '</svg>';
+}
+const escapeHTML = text => String(text).replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[char]);
+
+const NODE_W = 112;
+const NODE_H = 76;
+const signalClass = value => value === 1 ? 'high' : value === 0 ? 'low' : 'unknown';
+
+function gateFigure(type) {
+  const and = '<path d="M7 4h8a8 8 0 0 1 0 16H7zM2 8h5M2 16h5"/>';
+  const or = '<path d="M6 4h5c6 0 10 4 13 8-3 4-7 8-13 8H6c4-5 4-11 0-16ZM2 8h6M2 16h6"/>';
+  switch (type) {
+    case 'and': return and + '<path d="M23 12h5"/>';
+    case 'nand': return and + '<circle cx="25" cy="12" r="2"/><path d="M27 12h3"/>';
+    case 'or': return or + '<path d="M24 12h5"/>';
+    case 'nor': return or + '<circle cx="26" cy="12" r="2"/><path d="M28 12h2"/>';
+    case 'xor': return or + '<path d="M3 4c4 5 4 11 0 16m21-8h5"/>';
+    case 'not': return '<path d="M7 4v16l14-8ZM2 12h5m18 0h5"/><circle cx="23" cy="12" r="2"/>';
+    case 'switch': return '<rect x="4" y="7" width="23" height="10" rx="5"/><circle cx="11" cy="12" r="2.5"/>';
+    case 'led': return '<path d="M11 20h9m-8 3h7M11 17l-1-3a6 6 0 1 1 11 0l-1 3Z"/>';
+    default: return '';
+  }
+}
+
+function partGlyph(type) {
+  return '<svg class="part-glyph" viewBox="0 0 32 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">' + gateFigure(type) + '</g></svg>';
+}
+
+function pinPoint(node, pin) {
+  const y = pin === 'OUT' || PARTS[node.type].inputs.length === 1 ? 49 : pin === 'A' ? 37 : 61;
+  return { x: node.x + (pin === 'OUT' ? NODE_W : 0), y: node.y + y };
+}
+
+function nearestPin(nodes, point, scale, radius, required = null) {
+  let closest = null;
+  let best = (radius / scale) ** 2;
+  for (const node of nodes) {
+    const spec = PARTS[node.type];
+    for (const pin of [...spec.inputs, ...(spec.output ? ['OUT'] : [])]) {
+      const candidate = { id: node.id, pin };
+      if (required && !samePin(required, candidate)) continue;
+      const anchor = pinPoint(node, pin);
+      const distance = (anchor.x - point.x) ** 2 + (anchor.y - point.y) ** 2;
+      if (distance > best || (distance === best && closest)) continue;
+      best = distance;
+      closest = candidate;
+    }
+  }
+  return closest;
+}
+
+function previewPath(nodes, start, end) {
+  if (!start || !nodes.has(start.id)) return '';
+  const anchor = pinPoint(nodes.get(start.id), start.pin);
+  const tip = end ?? { x: anchor.x + (start.pin === 'OUT' ? 32 : -32), y: anchor.y };
+  return start.pin === 'OUT' ? pathBetween(anchor, tip) : pathBetween(tip, anchor);
+}
+
+function renderWirePreview(svg, nodes, start, end) {
+  svg.querySelector('[data-wire-preview]').setAttribute('d', previewPath(nodes, start, end));
+}
+
+function pathBetween(start, end) {
+  const { x: x1, y: y1 } = start;
+  const { x: x2, y: y2 } = end;
+  if (y1 === y2 && x2 > x1) return 'M ' + x1 + ' ' + y1 + ' H ' + x2;
+  const middle = Math.round((x1 + x2) / 2);
+  const points = x2 > x1 + 32
+    ? [start, { x: middle, y: y1 }, { x: middle, y: y2 }, end]
+    : [start, { x: x1 + 20, y: y1 }, { x: x1 + 20, y: Math.min(y1, y2) - 33 }, { x: x2 - 20, y: Math.min(y1, y2) - 33 }, { x: x2 - 20, y: y2 }, end];
+  let path = 'M ' + x1 + ' ' + y1;
+  for (let index = 1; index < points.length - 1; index++) {
+    const [before, corner, after] = points.slice(index - 1, index + 2);
+    const first = Math.hypot(before.x - corner.x, before.y - corner.y);
+    const second = Math.hypot(after.x - corner.x, after.y - corner.y);
+    if (!first || !second) continue;
+    const radius = Math.min(7, first / 2, second / 2);
+    const step = (point, distance) => (corner.x + (point.x - corner.x) * radius / distance) + ' ' + (corner.y + (point.y - corner.y) * radius / distance);
+    path += ' L ' + step(before, first) + ' Q ' + corner.x + ' ' + corner.y + ' ' + step(after, second);
+  }
+  return path + ' L ' + x2 + ' ' + y2;
+}
+
+function nodeSVG(node, result, options) {
+  const { id, type, label } = node;
+  const spec = PARTS[type];
+  const value = result.values.get(id);
+  const signal = signalClass(value);
+  const isSwitch = type === 'switch';
+  const isLed = type === 'led';
+  const kind = isSwitch ? 'in' : isLed ? 'out' : 'gate';
+  const safeLabel = escapeHTML(label);
+  const short = escapeHTML([...label].length > 12 ? [...label].slice(0, 11).join('') + '…' : label);
+  const selected = options.selection?.kind === 'node' && options.selection.id === id ? ' selected' : '';
+  const trace = options.traceLevel != null && options.trace.some(row => row.id === id && row.level === options.traceLevel) ? ' trace' : '';
+  const guideTarget = options.guideTargets.find(target => target.id === id);
+  let guideMark = '';
+  if (guideTarget?.kind === 'pin') {
+    const point = pinPoint({ ...node, x: 0, y: 0 }, guideTarget.pin);
+    guideMark = '<circle class="guide-mark" cx="' + point.x + '" cy="' + point.y + '" r="' + (16 / options.view.scale) + '"/>';
+  } else if (guideTarget?.kind === 'switch') {
+    guideMark = '<rect class="guide-mark" x="11" y="31" width="77" height="36" rx="9"/>';
+  } else if (guideTarget?.kind === 'led') {
+    guideMark = '<circle class="guide-mark" cx="53" cy="49" r="17"/>';
+  }
+  const pins = [...spec.inputs, ...(spec.output ? ['OUT'] : [])].map(pin => {
+    const p = pinPoint({ ...node, x: 0, y: 0 }, pin);
+    const output = pin === 'OUT';
+    const pinValue = output ? value : result.readInput(id, pin);
+    const armed = samePin(options.wireStart, { id, pin }) ? ' armed' : '';
+    const connected = output || options.graph.incoming.has(pinKey(id, pin));
+    const className = connected ? signalClass(pinValue) : '';
+    const pinName = safeLabel + ' ' + (output ? '输出' : '输入 ' + pin);
+    const mark = armed ? '<circle class="pin-armed" r="' + (10 / options.view.scale) + '"/>' : '';
+    const ring = Math.max(4.9, 3.9 / options.view.scale);
+    return '<g class="pin' + armed + '" transform="translate(' + p.x + ' ' + p.y + ')" data-pin="' + pin + '" data-owner="' + id + '" data-focus="' + id + '-' + pin + '" role="button" tabindex="0" aria-label="' + pinName + '"><title>' + pinName + ' = ' + pinValue + '</title><circle class="pin-target" r="13"/>' + mark + '<circle class="pin-ring ' + className + '" r="' + ring + '"/></g>' +
+      (!output && !isLed ? '<text class="pin-letter" x="12" y="' + (p.y + 3) + '">' + pin + '</text>' : '');
+  }).join('');
+  let body;
+  if (isSwitch) {
+    body = '<g class="switch-toggle" data-toggle="' + id + '" data-focus="' + id + '-toggle" role="switch" tabindex="0" aria-checked="' + (value === 1) + '" aria-label="开关 ' + safeLabel + '"><title>切换 ' + safeLabel + '</title><rect x="14" y="35" width="69" height="32" fill="transparent"/><rect class="switch-case ' + signal + '" x="19" y="39" width="42" height="19" rx="9.5"/><circle cx="' + (value ? '50' : '30') + '" cy="48.5" r="6.1" fill="' + (value ? '#d2fb8d' : '#9bb0d8') + '"/><text x="75" y="53" class="node-bit ' + signal + '">' + value + '</text></g>';
+  } else if (isLed) {
+    body = '<circle class="led-light ' + signal + '" cx="53" cy="49" r="9"/><text x="77" y="53" class="node-bit ' + signal + '">' + value + '</text>';
+  } else {
+    body = '<g class="gate-mark" transform="translate(36 36) scale(1.05)" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">' + gateFigure(type) + '</g><text x="85" y="53" class="node-bit ' + signal + '">' + value + '</text>';
+  }
+  return '<g class="node ' + kind + selected + trace + '" transform="translate(' + node.x + ' ' + node.y + ')" data-node="' + id + '" data-focus="' + id + '-node" tabindex="0" role="group" aria-label="' + safeLabel + '"><title>' + safeLabel + ' · ' + spec.name + '</title><rect class="node-outline" width="' + NODE_W + '" height="' + NODE_H + '" rx="8"/><path class="node-head" d="M8 1h96q7 0 7 7v14H1V8q0-7 7-7Z"/><text x="10" y="15" class="node-label">' + short + '</text><text x="101" y="15" text-anchor="end" class="node-kicker">' + (isSwitch ? 'IN' : isLed ? 'LED' : 'GATE') + '</text>' + body + pins + guideMark + '</g>';
+}
+
+function renderBoard(svg, scene) {
+  const { circuit, graph, result, view, size, selection, position, wireStart, pointer, trace, animate } = scene;
+  const focused = svg.contains(document.activeElement) ? document.activeElement.dataset.focus : null;
+  const workingNodes = new Map(graph.nodes);
+  if (position) workingNodes.set(position.id, { ...workingNodes.get(position.id), ...position.coordinates });
+  const levels = new Map(trace.map(row => [row.id, row.level]));
+  const grid = 24 * view.scale;
+  const major = grid * 5;
+  svg.setAttribute('viewBox', '0 0 ' + size.width + ' ' + size.height);
+  const wires = circuit.wires.map(wire => {
+    const from = workingNodes.get(wire.from.id);
+    const to = workingNodes.get(wire.to.id);
+    const path = pathBetween(pinPoint(from, wire.from.pin), pinPoint(to, wire.to.pin));
+    const selected = selection?.kind === 'wire' && selection.id === wire.id ? ' selected' : '';
+    const value = result.values.get(from.id);
+    const label = escapeHTML(from.label + ' → ' + to.label + '.' + wire.to.pin + ' · ' + value);
+    const pulse = animate && levels.has(from.id)
+      ? '<path class="wire-pulse" d="' + path + '" pathLength="1" style="animation-delay:' + Math.min(2.4, levels.get(from.id) * .26) + 's"/>' : '';
+    return '<path class="wire-hit" d="' + path + '" data-wire="' + wire.id + '" data-focus="' + wire.id + '-wire" tabindex="0" role="button" aria-label="' + label + '"><title>' + label + '</title></path><path class="wire ' + signalClass(value) + selected + '" d="' + path + '"/>' + pulse;
+  }).join('');
+  const preview = '<path class="wire preview" data-wire-preview d="' + previewPath(workingNodes, wireStart, pointer) + '"/>';
+  let guides = '';
+  if (circuit.task && workingNodes.has('a') && workingNodes.has('b')) {
+    guides = [[52, '输入信号'], [294, '逻辑运算'], [526, '输出观测']].map(([x, text]) =>
+      '<g transform="translate(' + x + ' 72)"><path d="M0 10h112" stroke="#34405c" stroke-dasharray="3 4"/><text class="board-label">' + text + '</text></g>').join('');
+  }
+  svg.innerHTML = '<defs><pattern id="minor" width="' + grid + '" height="' + grid + '" x="' + (view.x % grid) + '" y="' + (view.y % grid) + '" patternUnits="userSpaceOnUse"><path d="M ' + grid + ' 0 H 0 V ' + grid + '" fill="none" stroke="#29334f" stroke-opacity=".57"/></pattern><pattern id="major" width="' + major + '" height="' + major + '" x="' + (view.x % major) + '" y="' + (view.y % major) + '" patternUnits="userSpaceOnUse"><path d="M ' + major + ' 0 H 0 V ' + major + '" fill="none" stroke="#344467" stroke-opacity=".59"/><circle r="1.2" fill="#52618a"/></pattern><radialGradient id="board-glow"><stop stop-color="#18233a" stop-opacity=".55"/><stop offset="1" stop-color="#0c101d" stop-opacity="0"/></radialGradient></defs>' +
+    '<rect width="100%" height="100%" fill="url(#board-glow)"/><rect width="100%" height="100%" fill="url(#minor)"/><rect width="100%" height="100%" fill="url(#major)"/>' +
+    '<g transform="translate(' + view.x + ' ' + view.y + ') scale(' + view.scale + ')">' +
+    guides + wires + preview + [...workingNodes.values()].map(node => nodeSVG(node, result, scene)).join('') + '</g>' +
+    (!circuit.nodes.length ? '<text class="board-empty" x="50%" y="50%" text-anchor="middle">从元件库添加第一个元件</text>' : '');
+  if (focused) svg.querySelector('[data-focus="' + focused + '"]')?.focus({ preventScroll: true });
+}
+
+return { icon, escapeHTML, NODE_W, NODE_H, signalClass, partGlyph, pinPoint, nearestPin, renderWirePreview, renderBoard };
+})();
+modules["./app.js"] = (() => {
+const { PARTS, LIMIT, decodeCircuit, emptyCircuit, part, pinKey, planConnection, samePin } = modules["./model.js"];
+const { compile, evaluate, propagation, truthTable } = modules["./simulator.js"];
+const { CHAPTERS, TASKS, checkTask, starter } = modules["./tasks.js"];
+const { GUIDE_KEY, GUIDE_STEPS, nextGuideStep } = modules["./guide.js"];
+const { listSaves, readDraft, removeSnapshot, saveSnapshot, writeDraft } = modules["./storage.js"];
+const { NODE_H, NODE_W, escapeHTML, icon, nearestPin, partGlyph, renderBoard, renderWirePreview, signalClass } = modules["./graphics.js"];
+
+const query = selector => document.querySelector(selector);
+const byId = id => document.getElementById(id);
+const board = byId('board');
+const canvas = byId('board-shell');
+const dialog = byId('dialog');
+const palette = byId('palette');
+const ghost = byId('drag-ghost');
+const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+const actions = name => query('button[data-action="' + name + '"]');
+const grid = n => clamp(Math.round(n / 8) * 8, -50000, 50000);
+const button = (action, name, glyph = '', classes = '') => '<button class="button ' + classes + '" data-action="' + action + '">' + (glyph ? icon(glyph) : '') + name + '</button>';
+
+let circuit = starter('and', true);
+let storageProblem = false;
+let storageMessage = '本地自动保存';
+try {
+  circuit = readDraft(localStorage) ?? circuit;
+} catch {
+  storageProblem = true;
+  storageMessage = '本地草稿读取失败';
+}
+let graph;
+let result;
+let table;
+let tool = 'select';
+let panel = 'lesson';
+let selection = null;
+let wireStart = null;
+let pointer = null;
+let placement = null;
+let interaction = null;
+let paletteDrag = null;
+let space = false;
+let trace = [];
+let traceLevel = null;
+let verification = null;
+let hintIndex = -1;
+let toastTimer;
+let guide = null;
+let benchBeforeGuide = null;
+let halfChoice = null;
+let size = { width: 800, height: 550 };
+let view = { x: 0, y: 0, scale: 1 };
+const undo = [];
+const redo = [];
+
+for (const element of document.querySelectorAll('[data-icon]')) element.innerHTML = icon(element.dataset.icon);
+palette.innerHTML = [
+  ['输入与输出', ['switch', 'led']],
+  ['基础逻辑门', ['and', 'or', 'not', 'nand', 'nor', 'xor']],
+].map(([heading, types]) => '<section class="palette-section"><h3>' + heading + '</h3>' + types.map(type => {
+  const spec = PARTS[type];
+  const title = spec.rule ?? (type === 'switch' ? '手动切换 0 和 1' : '观察接入的逻辑电平');
+  return '<button class="part-button" data-part="' + type + '" aria-pressed="false" title="' + title + '">' + partGlyph(type) + '<strong>' + spec.name + '</strong><em>' + spec.inputs.length + '→' + Number(spec.output) + '</em></button>';
+}).join('') + '</section>').join('');
+
+function message(text) {
+  const toast = byId('toast');
+  toast.textContent = text;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 2800);
+}
+
+function measureBoard() {
+  const rect = canvas.getBoundingClientRect();
+  size = { width: Math.max(1, rect.width), height: Math.max(1, rect.height) };
+}
+
+function renderGuide(focus = false) {
+  const banner = byId('guide');
+  banner.hidden = !guide;
+  if (!guide) {
+    banner.replaceChildren();
+    return;
+  }
+  const step = GUIDE_STEPS[guide.step];
+  const progress = Array.from({ length: 4 }, (_, index) => '<i class="' +
+    (index < step.section ? 'reached' : '') + '"></i>').join('');
+  const intro = guide.step === 'observe' && guide.prediction === 'off' ? '实测 Y 亮了。' : '';
+  const choices = step.choices?.map(([value, label]) => '<button class="button guide-choice" data-action="guide-choice" data-choice="' +
+    value + '">' + label + '</button>').join('') ?? '';
+  const pin = guidePin();
+  const pinButton = pin ? button('guide-pin', pin.pin === 'OUT' ? '选中 AND 输出' : '连接到 Y 输入', 'wire', 'guide-choice') : '';
+  banner.innerHTML = '<div class="guide-content"><div class="guide-top"><span class="guide-progress">' + icon('bulb') +
+    '入门实验 ' + step.section + ' / 4 <span class="guide-progress-bars" aria-hidden="true">' + progress +
+    '</span></span><button class="text-link guide-exit" data-action="guide-exit">' +
+    (guide.step === 'done' ? '结束引导' : '跳过，进入工作台') + '</button></div>' +
+    '<div><h2 id="guide-heading" tabindex="-1">' + step.title + '</h2><p>' + intro + step.text +
+    '</p></div><div class="guide-choices">' + choices + pinButton + '</div></div>';
+  if (focus) byId('guide-heading').focus({ preventScroll: true });
+}
+
+function startGuide() {
+  if (guide) return;
+  if (dialog.open) dialog.close();
+  benchBeforeGuide = { circuit, undo: undo.splice(0), redo: redo.splice(0), view: { ...view }, panel, tool };
+  guide = { step: 'predict', prediction: null };
+  circuit = starter('and', true);
+  panel = 'lesson';
+  tool = 'select';
+  clearTransient();
+  document.body.classList.add('guide-active');
+  markNav(false);
+  renderGuide();
+  measureBoard();
+  refresh(false, true);
+  window.scrollTo(0, 0);
+}
+
+function finishGuide(half = false) {
+  if (!guide) return;
+  const previous = benchBeforeGuide;
+  guide = benchBeforeGuide = null;
+  circuit = previous.circuit;
+  view = previous.view;
+  panel = previous.panel;
+  tool = previous.tool;
+  undo.splice(0, undo.length, ...previous.undo);
+  redo.splice(0, redo.length, ...previous.redo);
+  clearTransient();
+  document.body.classList.remove('guide-active');
+  renderGuide();
+  markNav(false);
+  measureBoard();
+  try { localStorage.setItem(GUIDE_KEY, '1'); } catch { /* The lesson still works without local storage. */ }
+  refresh();
+  if (half) openCircuit(starter('half'));
+  else actions('start-guide').focus({ preventScroll: true });
+  window.scrollTo(0, 0);
+}
+
+function advanceGuide(event, actual) {
+  const next = nextGuideStep(guide.step, event, actual);
+  if (next === guide.step) return false;
+  guide.step = next;
+  renderGuide(true);
+  return true;
+}
+
+function actOnGuideChoice(choice) {
+  if (!guide) return;
+  if (guide.step === 'done') {
+    finishGuide(choice === 'finish-half');
+    return;
+  }
+  if (guide.step === 'predict') guide.prediction = choice;
+  if (!advanceGuide(choice)) return;
+  if (choice === 'practice') {
+    swap({ ...circuit, wires: circuit.wires.filter(wire => wire.to.id !== 'y') });
+  } else {
+    renderScene();
+  }
+}
+
+function guidePin() {
+  const target = guide && GUIDE_STEPS[guide.step].targets.find(item => item.kind === 'pin');
+  return target ? { id: target.id, pin: target.pin } : null;
+}
+
+function activateGuideTarget(target) {
+  const toggle = target.closest('[data-toggle]')?.dataset.toggle;
+  const pin = target.closest('[data-pin]');
+  if (guide.step === 'predict' && toggle) {
+    message('先在上面选一个猜测，再来拨开关。');
+    return;
+  }
+  if (guide.step === 'toggle' || guide.step === 'compare') {
+    if (toggle !== 'b') {
+      if (toggle || pin) message('这一步只点 B 方框里的拨杆。');
+      return;
+    }
+    setInputs(new Map([['b', 1 - graph.nodes.get('b').value]]));
+    if (advanceGuide('b', result.values.get('y'))) renderScene(true);
+    return;
+  }
+  if (guidePin() && (pin || toggle || target.closest('[data-node]'))) {
+    message('点金色圆圈，或用上面的接线按钮。');
+  }
+}
+
+function activatePin(pin) {
+  if (!guide) {
+    selectPin(pin);
+    return;
+  }
+  if (!samePin(guidePin(), pin)) {
+    message('点金色圆圈，或用上面的接线按钮。');
+    return;
+  }
+  selectPin(pin);
+  if (advanceGuide(pin.id + '-' + pin.pin, result.values.get('y'))) renderScene();
+}
+
+function persist() {
+  if (guide) return;
+  try {
+    writeDraft(localStorage, circuit);
+    storageProblem = false;
+    storageMessage = '草稿已保存到此浏览器';
+  } catch {
+    storageProblem = true;
+    storageMessage = '本地保存不可用 · 可导出 JSON';
+  }
+  byId('storage-status').textContent = storageMessage;
+}
+
+function clearTransient() {
+  selection = wireStart = pointer = placement = null;
+  trace = [];
+  traceLevel = verification = null;
+  hintIndex = -1;
+  halfChoice = null;
+}
+
+function swap(next, options = {}) {
+  undo.push(circuit);
+  if (undo.length > 80) undo.shift();
+  redo.length = 0;
+  if (options.reset) clearTransient();
+  circuit = next;
+  refresh(options.signals ?? false, options.fit ?? false);
+  persist();
+}
+
+function restore(from, to) {
+  if (!from.length) return;
+  to.push(circuit);
+  const resetView = circuit.name !== from.at(-1).name || circuit.task !== from.at(-1).task;
+  circuit = from.pop();
+  clearTransient();
+  refresh(false, resetView);
+  persist();
+}
+
+function refresh(signals = false, fit = false) {
+  const previous = result;
+  graph = compile(circuit);
+  result = evaluate(graph);
+  table = truthTable(graph);
+  trace = signals && previous ? propagation(graph, previous, result) : [];
+  traceLevel = null;
+  if (!signals) verification = null;
+  if (fit) calculateFit();
+  renderAll(signals);
+}
+
+function renderScene(animate = false) {
+  const position = interaction?.kind === 'move' && interaction.coordinates
+    ? { id: interaction.id, coordinates: interaction.coordinates } : null;
+  board.classList.toggle('panning', tool === 'pan' || space);
+  board.classList.toggle('grab', interaction?.kind === 'pan' && interaction.moved);
+  board.classList.toggle('placing', Boolean(placement));
+  renderBoard(board, { circuit, graph, result, view, size, selection, position, wireStart, pointer, trace, traceLevel, animate,
+    guideTargets: guide ? GUIDE_STEPS[guide.step].targets : [] });
+  byId('zoom-label').textContent = Math.round(view.scale * 100) + '%';
+}
+
+function renderTools() {
+  byId('project-name').textContent = circuit.name;
+  const status = byId('sim-status');
+  status.classList.toggle('warning', graph.cycles.size > 0);
+  status.innerHTML = '<span></span>' + (graph.cycles.size ? '发现组合回路' : '仿真运行中');
+  for (const name of ['select', 'pan']) {
+    actions(name).classList.toggle('selected', tool === name);
+    actions(name).setAttribute('aria-pressed', String(tool === name));
+  }
+  actions('undo').disabled = !undo.length;
+  actions('redo').disabled = !redo.length;
+  actions('delete').disabled = !selection;
+  actions('duplicate').disabled = selection?.kind !== 'node';
+  actions('rename-node').disabled = selection?.kind !== 'node';
+  actions('zoom-out').disabled = view.scale <= .36;
+  actions('zoom-in').disabled = view.scale >= 2.6;
+  for (const item of palette.querySelectorAll('[data-part]')) {
+    item.classList.toggle('armed', item.dataset.part === placement);
+    item.setAttribute('aria-pressed', String(item.dataset.part === placement));
+  }
+  const node = selection?.kind === 'node' ? graph.nodes.get(selection.id) : null;
+  byId('selection-status').textContent = graph.cycles.size
+    ? graph.cycles.size + ' 个回路元件 · ' + graph.blocked.size + ' 个结果为 X'
+    : node ? node.label + ' · ' + PARTS[node.type].name : selection ? '选中导线' : '未选择元件';
+  byId('counts').textContent = circuit.nodes.length + ' 元件 · ' + circuit.wires.length + ' 导线';
+  byId('canvas-note').textContent = placement
+    ? '点击空白处放置 ' + PARTS[placement].name
+    : wireStart ? '已选 ' + describePin(wireStart) + '，再点' + (wireStart.pin === 'OUT' ? '输入端' : '输出端')
+      : tool === 'pan' ? '拖动画布平移视图' : '先点输出端，再点输入端';
+  actions('cancel-wire').hidden = !wireStart;
+  byId('canvas-note').parentElement.classList.toggle('wiring', Boolean(wireStart));
+  byId('tool-tip').textContent = node ? PARTS[node.type].rule ?? '' : '拖动空白区平移 · 滚轮缩放';
+}
+
+function setActivity(content) {
+  const activity = byId('activity');
+  const focused = activity.contains(document.activeElement) ? document.activeElement : null;
+  const action = focused?.dataset.action;
+  const key = focused?.dataset.level;
+  activity.innerHTML = content;
+  if (action) {
+    const match = [...activity.querySelectorAll('[data-action]')].find(item => item.dataset.action === action && item.dataset.level === key);
+    match?.focus({ preventScroll: true });
+  }
+}
+
+function renderActivity() {
+  for (const tab of ['lesson', 'trace']) {
+    actions(tab + '-tab').classList.toggle('active', panel === tab);
+    actions(tab + '-tab').setAttribute('aria-pressed', String(panel === tab));
+  }
+  if (panel === 'trace') {
+    const rows = trace.map(row => '<li><button data-action="trace-level" data-level="' + row.level + '" class="' +
+      (traceLevel === row.level ? 'current' : '') + '"><span>Δ' + row.level + '</span><span>' +
+      escapeHTML(graph.nodes.get(row.id).label) + '</span><b>' + row.oldValue + '→' + row.newValue + '</b></button></li>');
+    setActivity('<div class="trace-head"><h2>最近一次输入变化</h2>' +
+      (trace.length ? '<button class="text-link" data-action="replay">' + icon('pulse') + '重放</button>' : '') + '</div>' +
+      (trace.length ? '<p class="activity-help">Δ 表示变化传递的逻辑层。点一层可定位元件。</p><ul class="trace-list">' + rows.join('') + '</ul>'
+        : '<p class="trace-empty">点击一个开关，观察哪些元件改变了电平。</p>'));
+    return;
+  }
+  const task = TASKS[circuit.task];
+  if (!task) {
+    setActivity('<div class="lesson"><div class="lesson-meta">' + icon('target') + '自由实验</div><h2>搭一个电路</h2><p>先放置开关和 LED，再尝试让中间的元件改变输出。</p>' +
+      '<div class="lesson-actions">' + button('start-and', 'AND 练习') + button('start-half', '半加器挑战', '', 'primary') + '</div></div>');
+    return;
+  }
+  const feedback = verification ? '<div class="feedback' + (verification.passed ? ' pass' : '') +
+    '" role="status"><p>' + escapeHTML(verification.message) + '</p>' +
+    (verification.rows ? '<div class="checks">' + verification.rows.map(row => '<span class="' +
+      (row.ok ? 'pass' : '') + '">' + row.bits.join('') + (row.ok ? ' ✓' : ' ×') + '</span>').join('') + '</div>' : '') + '</div>' : '';
+  const hint = hintIndex >= 0 ? '<div class="feedback" role="status"><p>' + task.hints[hintIndex] + '</p></div>' : '';
+  const halfPrompt = circuit.task !== 'half' ? '' : '<div class="half-prompt"><p>' +
+    (halfChoice === '01'
+      ? '二进制 10 的个位是 0，进位是 1。再想一组 A=0、B=1，然后为两个输出各找一个合适的逻辑门。'
+      : '先只想这一组：A=1、B=1，相加得二进制 10。SUM 接个位，CARRY 接进位，该选哪组值？') +
+    '</p>' + (halfChoice === '01' ? '' : '<div class="lesson-actions">' +
+    '<button class="button" data-action="half-choice" data-choice="10">SUM 1 · CARRY 0</button>' +
+    '<button class="button" data-action="half-choice" data-choice="01">SUM 0 · CARRY 1</button></div>') +
+    (halfChoice === '10' ? '<p role="status">再看 10 的最右边：那一位是个位。</p>' : '') + '</div>';
+  setActivity('<div class="lesson"><div class="lesson-meta">' + icon('target') + (circuit.task === 'and' ? '逻辑门实验' : '组合逻辑实验') +
+    '</div><h2>' + task.title + '</h2><p>' + task.goal + '</p>' + halfPrompt + '<div class="lesson-actions">' +
+    button('verify', '验证电路', 'check', 'primary') + button('hint', hintIndex < 0 ? '给我提示' : hintIndex < task.hints.length - 1 ? '下一条提示' : '第一条提示', 'bulb') +
+    '</div>' + feedback + hint + '</div><div class="task-nav">' +
+    (circuit.task === 'and'
+      ? '<button class="text-link" data-action="start-and">从零接 AND</button><button class="text-link" data-action="start-half">半加器挑战' + icon('arrow') + '</button>'
+      : '<button class="text-link" data-action="demo">打开 AND 示例</button><button class="text-link" data-action="start-half">重置挑战</button>') + '</div>');
+}
+
+function renderTable() {
+  const target = byId('truth');
+  if (!table) {
+    target.innerHTML = '<p class="truth-note">' + (graph.inputs.length > 8
+      ? '工作台依然仿真。自动枚举支持最多 8 个输入开关。'
+      : '在画布放置至少一个开关和一个 LED 后生成。') + '</p>';
+    return;
+  }
+  const focusedRow = target.contains(document.activeElement) ? document.activeElement.dataset.row : undefined;
+  const inputs = graph.inputs.map(node => node.value);
+  const headers = [...graph.inputs, ...graph.outputs].map(node => '<th scope="col">' + escapeHTML(node.label) + '</th>').join('');
+  const rows = table.map((row, index) => {
+    const current = row.bits.every((value, i) => value === inputs[i]);
+    return '<tr data-row="' + index + '" tabindex="0" class="' + (current ? 'current' : '') + '"' + (current ? ' aria-current="true"' : '') +
+      ' aria-label="应用输入 ' + row.bits.join(' ') + '"><td>' + row.bits.join('</td><td>') + '</td>' +
+      row.values.map(value => '<td class="out ' + signalClass(value) + '">' + value + '</td>').join('') + '</tr>';
+  }).join('');
+  target.innerHTML = '<div class="table-wrap"><table aria-label="输入与输出真值表"><thead><tr>' + headers +
+    '</tr></thead><tbody>' + rows + '</tbody></table></div><p class="truth-note">点击任意一行，把这一组值送入电路。</p>';
+  if (focusedRow !== undefined) target.querySelector('[data-row="' + focusedRow + '"]')?.focus({ preventScroll: true });
+}
+
+function renderAll(animate = false) {
+  renderScene(animate);
+  renderTools();
+  renderActivity();
+  renderTable();
+  renderGuide();
+}
+
+function localPoint(event) {
+  const rect = board.getBoundingClientRect();
+  return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+}
+
+function worldPoint(point) {
+  return { x: (point.x - view.x) / view.scale, y: (point.y - view.y) / view.scale };
+}
+
+function calculateFit() {
+  if (!circuit.nodes.length) {
+    view = { x: size.width / 2, y: size.height / 2, scale: 1 };
+    return;
+  }
+  const left = Math.min(...circuit.nodes.map(node => node.x)) - 24;
+  const top = Math.min(...circuit.nodes.map(node => node.y)) - 49;
+  const right = Math.max(...circuit.nodes.map(node => node.x + NODE_W)) + 24;
+  const bottom = Math.max(...circuit.nodes.map(node => node.y + NODE_H)) + 19;
+  const scale = clamp(Math.min((size.width - 32) / (right - left), (size.height - 92) / (bottom - top)), .36, 1.26);
+  view = { scale, x: size.width / 2 - (left + right) / 2 * scale, y: size.height / 2 - (top + bottom) / 2 * scale };
+}
+
+function zoom(factor, anchor = { x: size.width / 2, y: size.height / 2 }) {
+  const old = worldPoint(anchor);
+  view.scale = clamp(view.scale * factor, .36, 2.6);
+  view.x = anchor.x - old.x * view.scale;
+  view.y = anchor.y - old.y * view.scale;
+  renderScene();
+  renderTools();
+}
+
+function selectItem(kind, id) {
+  selection = { kind, id };
+  renderScene();
+  renderTools();
+}
+
+function setTool(name) {
+  tool = name;
+  placement = wireStart = pointer = null;
+  renderScene();
+  renderTools();
+}
+
+function addPart(type, where, duplicate) {
+  if (circuit.nodes.length >= LIMIT) return message('此工程最多放置 ' + LIMIT + ' 个元件。');
+  const spec = PARTS[type];
+  let label = spec.prefix;
+  let suffix = 1;
+  while (circuit.nodes.some(node => node.label === label)) label = spec.prefix + suffix++;
+  const node = part(type, label, grid(where.x), grid(where.y), duplicate?.value ?? 0);
+  placement = wireStart = pointer = null;
+  selection = { kind: 'node', id: node.id };
+  swap({ ...circuit, nodes: [...circuit.nodes, node] });
+}
+
+function describePin(endpoint) {
+  const name = graph.nodes.get(endpoint.id).label;
+  return endpoint.pin === 'OUT' ? name + ' 输出' : name + ' 输入' + (endpoint.pin === 'IN' ? '' : ' ' + endpoint.pin);
+}
+
+function cancelWire() {
+  wireStart = pointer = null;
+  renderScene();
+  renderTools();
+}
+
+function attachWire(from, to) {
+  const plan = planConnection(circuit, from, to);
+  const feedback = error => {
+    if (byId('wire-form-error')) byId('wire-form-error').textContent = error;
+    else message(error);
+  };
+  if (plan.error) {
+    feedback(plan.error);
+    return;
+  }
+  if (plan.existing) {
+    if (dialog.open) dialog.close();
+    selection = { kind: 'wire', id: plan.existing.id };
+    cancelWire();
+    message('这两个端点已经接好了。');
+    return;
+  }
+  const original = circuit;
+  const apply = () => {
+    if (dialog.open) dialog.close();
+    if (original !== circuit) return message('电路已变化，请再选一次端点。');
+    tool = 'select';
+    wireStart = pointer = placement = null;
+    selection = { kind: 'wire', id: plan.wire.id };
+    swap({ ...circuit, wires: plan.wires });
+    if (!guide) message('已接线：' + describePin(from) + ' → ' + describePin(to));
+  };
+  if (!plan.replaced) {
+    apply();
+    return;
+  }
+  showDialog('改接这个输入端？', '<p>' + escapeHTML(describePin(to)) + '已经接到 ' +
+    escapeHTML(describePin(plan.replaced.from)) + '。要把它改接到 ' + escapeHTML(describePin(from)) +
+    ' 吗？一个输入端只能接一根线。</p><div class="dialog-actions">' +
+    button('close', '保留原线') + '<button class="button primary" id="apply-wire">确认改接</button></div>');
+  byId('apply-wire').addEventListener('click', apply, { once: true });
+}
+
+function selectPin(current) {
+  pointer = null;
+  placement = null;
+  if (!wireStart || (wireStart.pin === 'OUT') === (current.pin === 'OUT')) {
+    wireStart = samePin(wireStart, current) ? null : current;
+    renderScene();
+    renderTools();
+    return;
+  }
+  const [from, to] = wireStart.pin === 'OUT' ? [wireStart, current] : [current, wireStart];
+  renderWirePreview(board, graph.nodes, wireStart, null);
+  attachWire(from, to);
+}
+
+function setInputs(values) {
+  if (!circuit.nodes.some(node => values.has(node.id) && node.value !== values.get(node.id))) return;
+  const nodes = circuit.nodes.map(node => values.has(node.id) ? { ...node, value: values.get(node.id) } : node);
+  swap({ ...circuit, nodes }, { signals: true });
+}
+
+function deleteSelected() {
+  if (!selection) return;
+  const { kind, id } = selection;
+  const nodes = kind === 'node' ? circuit.nodes.filter(node => node.id !== id) : circuit.nodes;
+  const wires = circuit.wires.filter(wire => kind === 'wire' ? wire.id !== id : wire.from.id !== id && wire.to.id !== id);
+  selection = wireStart = null;
+  swap({ ...circuit, nodes, wires });
+}
+
+function pinAt(point, pointerType, required = null) {
+  if (point.x < 0 || point.y < 0 || point.x > size.width || point.y > size.height) return null;
+  const radius = pointerType === 'touch' || size.width < 740 ? 22 : 14;
+  return nearestPin(circuit.nodes, worldPoint(point), view.scale, radius, required);
+}
+
+board.addEventListener('pointerdown', event => {
+  if ((event.button !== 0 && event.button !== 1) || interaction) return;
+  const point = localPoint(event);
+  const forcedPan = tool === 'pan' || space || event.button === 1;
+  const expected = guidePin();
+  const hitsSwitch = event.target.closest('[data-toggle]');
+  const hitPin = !forcedPan && !placement && !hitsSwitch && (!guide || expected) &&
+    pinAt(point, event.pointerType, expected);
+  if (hitPin) {
+    interaction = { kind: 'wire', endpoint: hitPin, point, pointerId: event.pointerId };
+    board.setPointerCapture(event.pointerId);
+    return;
+  }
+  if (guide) {
+    if (expected && event.target.closest('[data-pin]')) message('点金色圆圈，或用上面的接线按钮。');
+    return;
+  }
+  if (!forcedPan && event.target.closest('[data-pin], [data-toggle], [data-wire]')) return;
+  const nodeId = !forcedPan && event.target.closest('[data-node]')?.dataset.node;
+  if (nodeId) {
+    const node = graph.nodes.get(nodeId);
+    selection = { kind: 'node', id: nodeId };
+    interaction = { kind: 'move', id: nodeId, x: node.x, y: node.y, point };
+    renderScene();
+    renderTools();
+  } else {
+    interaction = { kind: 'pan', x: view.x, y: view.y, point, forcedPan };
+  }
+  interaction.pointerId = event.pointerId;
+  board.setPointerCapture(event.pointerId);
+});
+
+board.addEventListener('pointermove', event => {
+  const point = localPoint(event);
+  if (interaction && interaction.pointerId === event.pointerId) {
+    const dx = point.x - interaction.point.x;
+    const dy = point.y - interaction.point.y;
+    const threshold = interaction.kind === 'wire' ? 9 : 4;
+    interaction.moved ||= Math.hypot(dx, dy) > threshold;
+    if (!interaction.moved) return;
+    if (interaction.kind === 'wire') {
+      renderWirePreview(board, graph.nodes, interaction.endpoint, worldPoint(point));
+      return;
+    } else if (interaction.kind === 'pan') {
+      view.x = interaction.x + dx;
+      view.y = interaction.y + dy;
+    } else {
+      interaction.coordinates = { x: grid(interaction.x + dx / view.scale), y: grid(interaction.y + dy / view.scale) };
+    }
+    renderScene();
+  } else if (wireStart && event.pointerType === 'mouse') {
+    pointer = worldPoint(point);
+    renderWirePreview(board, graph.nodes, wireStart, pointer);
+  }
+});
+
+function finishWireGesture(event, finished, cancelled) {
+  const start = finished.endpoint;
+  if (cancelled) {
+    renderWirePreview(board, graph.nodes, wireStart, pointer);
+    return;
+  }
+  if (!finished.moved) {
+    activatePin(start);
+    return;
+  }
+  const drop = pinAt(localPoint(event), event.pointerType, guide ? { id: 'y', pin: 'IN' } : null);
+  if (guide) {
+    const previous = guide.step;
+    activatePin(start);
+    if (previous === 'source' && drop && guide.step === 'sink') activatePin(drop);
+    return;
+  }
+  wireStart = start;
+  pointer = null;
+  renderScene();
+  renderTools();
+  if (drop && (drop.pin === 'OUT') !== (start.pin === 'OUT')) selectPin(drop);
+  else message('起点已选中，再点另一端。');
+}
+
+function finishPointer(event, cancelled = false) {
+  if (!interaction || interaction.pointerId !== event.pointerId) return;
+  const finished = interaction;
+  interaction = null;
+  if (board.hasPointerCapture(event.pointerId)) board.releasePointerCapture(event.pointerId);
+  if (finished.kind === 'wire') {
+    finishWireGesture(event, finished, cancelled);
+    return;
+  }
+  if (!cancelled && finished.kind === 'move' && finished.coordinates &&
+      (finished.x !== finished.coordinates.x || finished.y !== finished.coordinates.y)) {
+    const nodes = circuit.nodes.map(node => node.id === finished.id ? { ...node, ...finished.coordinates } : node);
+    swap({ ...circuit, nodes });
+    return;
+  }
+  if (!cancelled && finished.kind === 'pan' && !finished.moved && !finished.forcedPan) {
+    const point = worldPoint(localPoint(event));
+    if (placement) {
+      addPart(placement, { x: point.x - NODE_W / 2, y: point.y - NODE_H / 2 });
+      return;
+    }
+    selection = null;
+    pointer = null;
+  }
+  renderScene();
+  renderTools();
+}
+board.addEventListener('pointerup', event => finishPointer(event));
+board.addEventListener('pointercancel', event => finishPointer(event, true));
+board.addEventListener('lostpointercapture', event => finishPointer(event, true));
+
+function activateBoard(target) {
+  if (tool === 'pan' || space) return;
+  const pin = target.closest('[data-pin]');
+  if (pin) return activatePin({ id: pin.dataset.owner, pin: pin.dataset.pin });
+  if (guide) { activateGuideTarget(target); return; }
+  const toggle = target.closest('[data-toggle]');
+  const wire = target.closest('[data-wire]');
+  if (toggle) {
+    const id = toggle.dataset.toggle;
+    setInputs(new Map([[id, 1 - graph.nodes.get(id).value]]));
+  } else if (wire) selectItem('wire', wire.dataset.wire);
+  else if (target.closest('[data-node]')) selectItem('node', target.closest('[data-node]').dataset.node);
+}
+board.addEventListener('click', event => {
+  if (event.detail && event.target.closest('[data-pin]')) return;
+  activateBoard(event.target);
+});
+board.addEventListener('keydown', event => {
+  if (event.key === 'Enter' || (event.key === ' ' && event.target !== board)) {
+    event.preventDefault();
+    event.stopPropagation();
+    activateBoard(event.target);
+  }
+});
+board.addEventListener('wheel', event => {
+  event.preventDefault();
+  if (!event.deltaY) return;
+  zoom(event.deltaY < 0 ? 1.12 : 1 / 1.12, localPoint(event));
+}, { passive: false });
+
+function arm(type) {
+  tool = 'select';
+  placement = placement === type ? null : type;
+  wireStart = pointer = null;
+  renderScene();
+  renderTools();
+}
+
+palette.addEventListener('pointerdown', event => {
+  const item = event.target.closest('[data-part]');
+  if (!item || event.button !== 0 || event.pointerType === 'touch' && matchMedia('(max-width: 740px)').matches) return;
+  paletteDrag = { item, id: event.pointerId, type: item.dataset.part, start: { x: event.clientX, y: event.clientY } };
+  item.setPointerCapture(event.pointerId);
+});
+palette.addEventListener('pointerup', event => {
+  if (!paletteDrag || paletteDrag.id !== event.pointerId) return;
+  const drag = paletteDrag;
+  paletteDrag = null;
+  ghost.hidden = true;
+  if (drag.item.hasPointerCapture(event.pointerId)) drag.item.releasePointerCapture(event.pointerId);
+  const moved = Math.hypot(event.clientX - drag.start.x, event.clientY - drag.start.y) > 10;
+  const p = localPoint(event);
+  if (moved && p.x >= 0 && p.x <= size.width && p.y >= 0 && p.y <= size.height) {
+    const point = worldPoint(p);
+    tool = 'select';
+    addPart(drag.type, { x: point.x - NODE_W / 2, y: point.y - NODE_H / 2 });
+    drag.item.dataset.skipClick = 'true';
+    setTimeout(() => { delete drag.item.dataset.skipClick; }, 50);
+  }
+});
+palette.addEventListener('pointermove', event => {
+  if (!paletteDrag || paletteDrag.id !== event.pointerId) return;
+  const { start, type } = paletteDrag;
+  const distance = Math.hypot(event.clientX - start.x, event.clientY - start.y);
+  if (ghost.hidden && distance < 10) return;
+  if (ghost.hidden) ghost.innerHTML = partGlyph(type) + PARTS[type].name;
+  ghost.hidden = false;
+  ghost.style.left = (event.clientX + 14) + 'px';
+  ghost.style.top = (event.clientY + 12) + 'px';
+});
+palette.addEventListener('pointercancel', () => {
+  paletteDrag = null;
+  ghost.hidden = true;
+});
+palette.addEventListener('click', event => {
+  const item = event.target.closest('[data-part]');
+  if (item && !item.dataset.skipClick) arm(item.dataset.part);
+});
+
+function showDialog(title, content) {
+  byId('dialog-title').textContent = title;
+  byId('dialog-body').innerHTML = content;
+  if (!dialog.open) dialog.showModal();
+}
+
+function wireForm() {
+  const outputs = [];
+  const inputs = [];
+  const option = (endpoint, occupied = false) => {
+    const key = pinKey(endpoint.id, endpoint.pin);
+    return '<option value="' + key + '"' + (samePin(endpoint, wireStart) ? ' selected' : '') + '>' +
+      escapeHTML(describePin(endpoint)) + (occupied ? ' · 已接线' : '') + '</option>';
+  };
+  for (const node of circuit.nodes) {
+    const spec = PARTS[node.type];
+    if (spec.output) outputs.push(option({ id: node.id, pin: 'OUT' }));
+    for (const pin of spec.inputs) inputs.push(option({ id: node.id, pin }, graph.incoming.has(pinKey(node.id, pin))));
+  }
+  if (!outputs.length || !inputs.length) {
+    showDialog('按名称接线', '<p>先在画布上放置一个能送出信号的元件（如开关），和一个能接收信号的元件（如 LED）。</p>');
+    return;
+  }
+  showDialog('按名称接线', '<form id="wire-form"><label for="wire-from">从哪个端点输出信号？</label>' +
+    '<select id="wire-from" required><option value="">选择输出端</option>' + outputs.join('') + '</select>' +
+    '<label for="wire-to">把信号送到哪个端点？</label><select id="wire-to" required><option value="">选择输入端</option>' +
+    inputs.join('') + '</select><div id="wire-form-error" role="status"></div><button type="submit" class="button primary">连接</button></form>');
+  byId('wire-form').addEventListener('submit', event => {
+    event.preventDefault();
+    const endpoint = field => {
+      const [id, pin] = byId(field).value.split(':');
+      return { id, pin };
+    };
+    attachWire(endpoint('wire-from'), endpoint('wire-to'));
+  });
+  byId(wireStart?.pin === 'OUT' ? 'wire-to' : 'wire-from').focus();
+}
+
+function askName(title, value, length, submit) {
+  showDialog(title, '<form id="name-form"><label for="name-field">名称</label><input id="name-field" required maxlength="' +
+    length + '" value="' + escapeHTML(value) + '"><button class="button primary" type="submit">确定</button></form>');
+  const field = byId('name-field');
+  byId('name-form').addEventListener('submit', event => {
+    event.preventDefault();
+    if (!field.value.trim()) return message('名称至少需要一个字符。');
+    submit(field.value.trim());
+  });
+  field.focus();
+  field.select();
+}
+
+function filesDialog() {
+  let content;
+  try {
+    const entries = listSaves(localStorage);
+    content = entries.length ? '<ul class="saved-list">' + entries.map(({ id, date, circuit: saved }) =>
+      '<li><div><strong>' + escapeHTML(saved.name) + '</strong><small>' +
+      escapeHTML(new Date(date).toLocaleString('zh-CN')) + ' · ' + saved.nodes.length + ' 元件</small></div><div>' +
+      '<button class="button" data-action="load-save" data-id="' + escapeHTML(id) + '">加载</button>' +
+      '<button class="tool" data-action="remove-save" aria-label="删除存档" title="删除存档" data-id="' +
+      escapeHTML(id) + '">' + icon('trash') + '</button></div></li>').join('') + '</ul>'
+      : '<p>还没有手动存档。点击「保存」可为当前草稿留一份快照。</p>';
+  } catch {
+    content = '<p>无法读取此浏览器的本地存档。仍可导入或导出 JSON。</p>';
+  }
+  showDialog('电路工程', '<div class="dialog-actions">' +
+    button('new', '空白电路', 'plus') + button('demo', 'AND 示例', 'circuit') + button('import', '导入 JSON', 'upload') +
+    button('export', '导出 JSON', 'download') + button('help', '操作指南', 'help') + '</div>' + content);
+}
+
+function markNav(roadmap) {
+  for (const name of ['bench', 'start-guide', 'roadmap']) {
+    const active = name === (roadmap ? 'roadmap' : guide ? 'start-guide' : 'bench');
+    actions(name).classList.toggle('active', active);
+    if (active) actions(name).setAttribute('aria-current', 'page');
+    else actions(name).removeAttribute('aria-current');
+  }
+}
+
+function roadmapDialog() {
+  markNav(true);
+  showDialog('从沙子到计算机 · 学习路线', '<ol class="chapter-list">' + CHAPTERS.map(([title, principle, goal, check, task], index) =>
+    '<li class="chapter"><details' + (task ? ' open' : '') + '><summary>' + (index + 1) + ' · ' + title + '<span>' +
+    (task ? '有可玩实验' : '开发路线') + '</span></summary><p>原理 · ' + principle + '</p><p>搭建 · ' +
+    goal + '</p><p>验证 · ' + check + '</p>' +
+    (task ? button('start-' + task, '打开实验', 'arrow', 'primary') : '') + '</details></li>').join('') + '</ol>');
+}
+
+function openCircuit(next) {
+  if (guide) finishGuide();
+  if (dialog.open) dialog.close();
+  panel = 'lesson';
+  tool = 'select';
+  swap(next, { reset: true, fit: true });
+}
+
+function exportCircuit() {
+  const data = new Blob([JSON.stringify(circuit, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(data);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = circuit.name.replace(/[<>:"/\\|?*\x00-\x1f]/g, '_') + '.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  message('已导出当前工程。');
+}
+
+const actionHandlers = {
+  bench: () => { if (guide) finishGuide(); if (dialog.open) dialog.close(); },
+  'start-guide': startGuide,
+  'guide-exit': () => finishGuide(),
+  'guide-choice': target => actOnGuideChoice(target.dataset.choice),
+  'guide-pin': () => { const pin = guidePin(); if (pin) activatePin(pin); },
+  'half-choice': target => { halfChoice = target.dataset.choice; renderActivity(); },
+  roadmap: roadmapDialog,
+  select: () => setTool('select'),
+  pan: () => setTool('pan'),
+  'wire-form': wireForm,
+  'cancel-wire': cancelWire,
+  undo: () => restore(undo, redo),
+  redo: () => restore(redo, undo),
+  delete: deleteSelected,
+  duplicate: () => {
+    if (selection?.kind !== 'node') return;
+    const node = graph.nodes.get(selection.id);
+    addPart(node.type, { x: node.x + 24, y: node.y + 88 }, node);
+  },
+  'zoom-in': () => zoom(1.2),
+  'zoom-out': () => zoom(1 / 1.2),
+  fit: () => { calculateFit(); renderScene(); renderTools(); },
+  new: () => openCircuit(emptyCircuit()),
+  demo: () => openCircuit(starter('and', true)),
+  'start-and': () => openCircuit(starter('and')),
+  'start-half': () => openCircuit(starter('half')),
+  'lesson-tab': () => { panel = 'lesson'; renderActivity(); },
+  'trace-tab': () => { panel = 'trace'; renderActivity(); },
+  'trace-level': target => { traceLevel = Number(target.dataset.level); renderScene(); renderActivity(); },
+  verify: () => { verification = checkTask(graph, TASKS[circuit.task]); renderActivity(); },
+  hint: () => { hintIndex = (hintIndex + 1) % TASKS[circuit.task].hints.length; renderActivity(); },
+  replay: () => { traceLevel = null; renderScene(true); renderActivity(); },
+  'rename-project': () => askName('重命名工程', circuit.name, 72, name => {
+    dialog.close();
+    if (name !== circuit.name) swap({ ...circuit, name });
+  }),
+  'rename-node': () => {
+    if (selection?.kind !== 'node') return;
+    const node = graph.nodes.get(selection.id);
+    askName('重命名元件', node.label, 24, label => {
+      dialog.close();
+      if (label !== node.label) swap({ ...circuit, nodes: circuit.nodes.map(item => item.id === node.id ? { ...item, label } : item) });
+    });
+  },
+  close: () => dialog.close(),
+  files: filesDialog,
+  save: () => askName('保存本地快照', circuit.name, 72, name => {
+    try {
+      saveSnapshot(localStorage, circuit, name);
+      dialog.close();
+      message('已保存快照「' + name + '」。');
+    } catch (error) {
+      message(error.message || '无法保存到此浏览器。可在工程菜单导出 JSON。');
+    }
+  }),
+  'load-save': target => {
+    try {
+      const snapshot = listSaves(localStorage).find(save => save.id === target.dataset.id);
+      if (snapshot) openCircuit(snapshot.circuit);
+      else message('未找到此存档。');
+    } catch { message('无法加载此存档。'); }
+  },
+  'remove-save': target => {
+    const id = target.dataset.id;
+    showDialog('删除本地快照', '<p>删除这份快照后，仍可继续编辑当前草稿。</p><div class="dialog-actions">' +
+      button('files', '取消') + '<button class="button primary" data-action="confirm-remove" data-id="' +
+      escapeHTML(id) + '">删除快照</button></div>');
+  },
+  'confirm-remove': target => {
+    try {
+      removeSnapshot(localStorage, target.dataset.id);
+      filesDialog();
+    } catch { message('无法删除此存档。'); }
+  },
+  import: () => byId('import-file').click(),
+  export: exportCircuit,
+  help: () => showDialog('操作指南', '<p><strong>放置</strong> · 鼠标从元件库拖到画布。触屏上先点元件，再点画布。</p><p><strong>接线</strong> · 先点输出端，再点输入端，或从一个端点拖到另一个端点。小圆点难点时，使用工具栏「接线」按名称选择。一个输入端只接一根线，改接时会询问是否替换。</p><p><strong>操作</strong> · 拖元件外壳移动，点开关拨杆切换 0/1。选中后可用工具栏复制、删除或重命名。用真值表任意一行给电路送入一组值。</p><p><strong>视图</strong> · 拖动空白处平移，滚轮或 + / − 缩放。按 <kbd>Esc</kbd> 取消布线或放置。</p><p><strong>存档</strong> · 草稿自动保存在当前浏览器，手动存档在「工程」菜单加载。跨设备时使用 JSON 导入、导出。</p>'),
+};
+
+document.addEventListener('click', event => {
+  const target = event.target.closest('[data-action]');
+  if (target && !target.disabled) actionHandlers[target.dataset.action]?.(target);
+  const row = event.target.closest('[data-row]');
+  if (row) applyRow(row);
+});
+function applyRow(row) {
+  const data = table?.[Number(row.dataset.row)];
+  if (data) setInputs(new Map(graph.inputs.map((node, index) => [node.id, data.bits[index]])));
+}
+byId('truth').addEventListener('keydown', event => {
+  const row = event.target.closest('[data-row]');
+  if (row && ['Enter', ' '].includes(event.key)) {
+    event.preventDefault();
+    event.stopPropagation();
+    applyRow(row);
+  }
+});
+dialog.addEventListener('close', () => markNav(false));
+byId('import-file').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  try {
+    if (file.size > 2_000_000) throw new Error('工程文件大小超过 2 MB。');
+    const next = decodeCircuit(await file.text());
+    openCircuit(next);
+    message('已加载「' + next.name + '」。');
+  } catch (error) {
+    message(error instanceof SyntaxError ? '无法解析 JSON，当前电路仍可继续编辑。' : error.message);
+  }
+});
+
+document.addEventListener('keydown', event => {
+  if (dialog.open || event.target.closest('input, textarea, select, [contenteditable]')) return;
+  if (guide) {
+    if (event.key === 'Escape' && guide.step === 'sink') {
+      guide.step = 'source';
+      wireStart = pointer = null;
+      renderScene();
+      renderGuide();
+    }
+    return;
+  }
+  const key = event.key.toLowerCase();
+  const command = event.ctrlKey || event.metaKey;
+  if (command && ['z', 'y', 'd', 's'].includes(key)) {
+    event.preventDefault();
+    const action = key === 'z' ? (event.shiftKey ? 'redo' : 'undo') : { y: 'redo', d: 'duplicate', s: 'save' }[key];
+    actionHandlers[action]();
+  } else if (!command && !event.altKey) {
+    if (key === 'escape') setTool('select');
+    if (key === 'v') setTool('select');
+    if (key === 'h') setTool('pan');
+    if (key === 'delete' || key === 'backspace') { event.preventDefault(); deleteSelected(); }
+    if (key === 'f2') { event.preventDefault(); actionHandlers['rename-node'](); }
+    if (key === ' ' && !event.target.closest('button, [role=button], [role=switch]')) {
+      event.preventDefault();
+      space = true;
+      board.classList.add('panning');
+    }
+  }
+});
+function releaseSpace() {
+  space = false;
+  board.classList.toggle('panning', tool === 'pan');
+}
+document.addEventListener('keyup', event => { if (event.key === ' ') releaseSpace(); });
+window.addEventListener('blur', releaseSpace);
+
+const initial = canvas.getBoundingClientRect();
+size = { width: Math.max(1, initial.width), height: Math.max(1, initial.height) };
+refresh(false, true);
+byId('storage-status').textContent = storageMessage;
+if (!storageProblem) persist();
+try {
+  if (!localStorage.getItem(GUIDE_KEY)) startGuide();
+} catch {
+  startGuide();
+}
+
+new ResizeObserver(([entry]) => {
+  const { width, height } = entry.contentRect;
+  if (!width || !height || (width === size.width && height === size.height)) return;
+  const mobileChange = (size.width < 500) !== (width < 500);
+  view.x += (width - size.width) / 2;
+  view.y += (height - size.height) / 2;
+  size = { width, height };
+  if (mobileChange) calculateFit();
+  renderScene();
+  renderTools();
+}).observe(canvas);
+
+return {  };
+})();
+})();
+</script>
+</body>
+</html>
