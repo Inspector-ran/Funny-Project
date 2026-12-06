@@ -1,6 +1,6 @@
 # Funny Project
 
-收录两个独立的安卓小应用。它们分别安装，数据各自保存在手机上。
+收录安卓小应用、网页游戏和交互实验。下面两个安卓应用分别安装，数据各自保存在手机上。
 
 | 项目 | 版本 | 用途 |
 | --- | --- | --- |
@@ -30,3 +30,9 @@
 原创复古桌面解谜短篇。打开一台在 2187 年重新启动的电脑，通过邮件、照片和旧记录追查一次失联。包含 16 份档案、3 道相连的谜题和 2 个结局，支持浏览器本地存档。
 
 [在线试玩](https://inspector-ran.github.io/Funny-Project/digital-archaeology/) · [项目源码](digital-archaeology/)
+
+## 从沙子到计算机
+
+交互式数字电路实验室。从开关和小灯开始，跟做 AND 接线，再挑战半加器。工作台支持六种基本逻辑门、实时真值表、信号追踪和本地存档。
+
+[在线体验](https://inspector-ran.github.io/Funny-Project/from-sand-to-computer/) · [项目源码](from-sand-to-computer/)

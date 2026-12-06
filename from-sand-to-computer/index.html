@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="一个可搭建、连线和验证组合逻辑的数字电路实验室。">
+  <title>从沙子到计算机 · 数字电路实验室</title>
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand">
+      <div class="brand-icon" data-icon="chip"></div>
+      <div><h1>从沙子到计算机</h1><span>FROM SAND TO COMPUTER</span></div>
+    </div>
+    <nav class="main-nav" aria-label="主导航">
+      <button class="nav-item active" data-action="bench" aria-current="page"><i data-icon="board"></i>工作台</button>
+      <button class="nav-item guide-launch" data-action="start-guide"><i data-icon="bulb"></i>新手跟做</button>
+      <button class="nav-item" data-action="roadmap"><i data-icon="book"></i>学习路线</button>
+    </nav>
+    <div class="header-actions">
+      <button class="button project-files" data-action="files"><i data-icon="folder"></i><span>工程</span></button>
+      <button class="button save-button" data-action="save"><i data-icon="save"></i><span>保存</span></button>
+    </div>
+  </header>
+
+  <main class="studio">
+    <aside class="library" aria-label="元件库">
+      <div class="pane-heading"><i data-icon="layers"></i><h2>元件库</h2></div>
+      <p class="palette-intro">拖入画布，或点击后选位置</p>
+      <div id="palette"></div>
+      <div class="palette-foot">
+        <button data-action="help" class="button help-button"><i data-icon="help"></i> 操作指南</button>
+      </div>
+    </aside>
+
+    <section class="editor" aria-label="电路编辑器">
+      <div class="project-bar">
+        <div class="project-name">
+          <i data-icon="circuit"></i>
+          <div><div class="project-caption">电路工作台</div><button class="title-button" data-action="rename-project" title="重命名工程"><span id="project-name"></span><i data-icon="edit"></i></button></div>
+        </div>
+        <div class="simulation-badge" id="sim-status"><span></span>仿真运行中</div>
+      </div>
+      <section class="guide-banner" id="guide" aria-label="新手跟做" hidden></section>
+      <div class="tools" role="toolbar" aria-label="编辑工具">
+        <div class="tool-group">
+          <button class="tool selected" data-action="select" title="选择 / 连线 (V)" aria-label="选择 / 连线" aria-pressed="true"><i data-icon="cursor"></i></button>
+          <button class="tool" data-action="pan" title="平移画布 (H)" aria-label="平移画布" aria-pressed="false"><i data-icon="hand"></i></button>
+        </div>
+        <div class="tool-group">
+          <button class="tool" data-action="undo" title="撤销 (Ctrl+Z)" aria-label="撤销"><i data-icon="undo"></i></button>
+          <button class="tool" data-action="redo" title="重做 (Ctrl+Shift+Z)" aria-label="重做"><i data-icon="redo"></i></button>
+        </div>
+        <div class="tool-group">
+          <button class="tool" data-action="duplicate" title="复制元件 (Ctrl+D)" aria-label="复制元件"><i data-icon="copy"></i></button>
+          <button class="tool" data-action="rename-node" title="重命名元件 (F2)" aria-label="重命名元件"><i data-icon="edit"></i></button>
+          <button class="tool" data-action="delete" title="删除选中项 (Delete)" aria-label="删除选中项"><i data-icon="trash"></i></button>
+        </div>
+        <button class="tool wire-tool" data-action="wire-form" title="按元件名称接线" aria-label="按名称接线"><i data-icon="wire"></i>接线</button>
+        <span id="tool-tip" class="tool-tip"></span>
+      </div>
+      <div id="board-shell" class="board-shell">
+        <svg id="board" aria-label="接线画布" tabindex="0" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="canvas-note"><i data-icon="wire"></i><span id="canvas-note" aria-live="polite">先点输出端，再点输入端</span><button class="wire-cancel" data-action="cancel-wire" hidden>取消接线</button></div>
+        <div class="board-bottom">
+          <div class="legend" aria-label="电平图例"><span><b class="swatch high"></b>1 高</span><span><b class="swatch low"></b>0 低</span><span><b class="swatch unknown"></b>X 未知</span></div>
+          <div class="zoom" role="group" aria-label="视图缩放">
+            <button class="tool" data-action="zoom-out" title="缩小" aria-label="缩小"><i data-icon="minus"></i></button>
+            <span id="zoom-label">100%</span>
+            <button class="tool" data-action="zoom-in" title="放大" aria-label="放大"><i data-icon="plus"></i></button>
+            <button class="tool fit" data-action="fit" title="适配画布" aria-label="适配画布"><i data-icon="fit"></i></button>
+          </div>
+        </div>
+      </div>
+      <div class="editor-status"><span id="selection-status"></span><span id="counts"></span></div>
+    </section>
+
+    <aside class="inspector" aria-label="实验观察">
+      <div class="inspector-tabs" role="group" aria-label="观察面板">
+        <button data-action="lesson-tab" class="inspector-tab active" aria-pressed="true"><i data-icon="target"></i>实验任务</button>
+        <button data-action="trace-tab" class="inspector-tab" aria-pressed="false"><i data-icon="pulse"></i>信号追踪</button>
+      </div>
+      <section id="activity"></section>
+      <section class="truth-pane" aria-label="实时真值表">
+        <div class="truth-heading"><h2><i data-icon="table"></i>真值表</h2><span class="live-tag"><b></b>实时</span></div>
+        <div id="truth"></div>
+      </section>
+    </aside>
+  </main>
+
+  <footer class="footer"><span><i data-icon="chip"></i> 理想数字逻辑模型</span><span id="storage-status" role="status"></span><span class="version-label">LAB / v0.3</span></footer>
+  <div id="drag-ghost" class="drag-ghost" aria-hidden="true" hidden></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head"><h2 id="dialog-title"></h2><button class="tool" data-action="close" aria-label="关闭"><i data-icon="close"></i></button></div>
+    <div id="dialog-body" class="dialog-body"></div>
+  </dialog>
+  <input id="import-file" type="file" accept=".json,application/json" hidden>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
