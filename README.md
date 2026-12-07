@@ -31,6 +31,12 @@
 
 [在线试玩](https://inspector-ran.github.io/Funny-Project/digital-archaeology/) · [项目源码](digital-archaeology/)
 
+## 不可能的房间
+
+原创 3D 空间解谜游戏。转动视角让门框重合，切换重力沿墙壁和天花板行走。包含六个固定关卡和无尽模式，进度保存在浏览器中。
+
+[在线试玩](https://inspector-ran.github.io/Funny-Project/impossible-room/) · [项目源码](impossible-room/)
+
 ## 从沙子到计算机
 
 交互式数字电路实验室。从开关和小灯开始，跟做 AND 接线，再挑战半加器。工作台支持六种基本逻辑门、实时真值表、信号追踪和本地存档。

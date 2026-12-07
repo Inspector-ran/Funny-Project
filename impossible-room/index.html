@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#211b36">
+  <meta name="description" content="《不可能的房间》是一款关于折叠空间的原创 3D 解谜游戏。">
+  <title>不可能的房间 · The Impossible Room</title>
+</head>
+<body>
+  <div id="game" aria-label="可拖动旋转的 3D 房间"></div>
+  <div class="ui">
+    <header class="intro">
+      <div class="series"><i aria-hidden="true"></i> THE IMPOSSIBLE ROOM</div>
+      <h1>不可能的房间</h1>
+      <div class="chapter"><span id="chapter-number">第一关</span><i></i><span id="chapter-title">永远走不出去的走廊</span></div>
+      <div class="room-picker">
+        <nav class="chapter-picker" id="chapters" aria-label="选择关卡"></nav>
+        <button id="endless" type="button">无尽模式</button>
+      </div>
+    </header>
+    <aside class="tools" aria-label="游戏设置">
+      <button id="sound" aria-label="开启声音" aria-pressed="false" title="声音"><b aria-hidden="true">♪</b></button>
+      <button id="reset" aria-label="重新开始" title="重新开始（R）"><b aria-hidden="true">↺</b></button>
+      <button id="help" aria-label="操作说明" title="操作说明"><b aria-hidden="true">?</b></button>
+    </aside>
+    <section class="guide" aria-label="当前进度">
+      <span class="guide-rule"></span>
+      <p id="prompt" role="status" aria-live="polite">拖动场景，让两扇蓝色门的轮廓重合。</p>
+      <div id="connection" hidden></div>
+    </section>
+    <footer class="controls">
+      <div class="control-note"><span class="mouse-note">点击地面移动</span><span class="touch-note">轻点地面移动</span><i></i><span>拖动旋转</span><span class="keys-note"><i></i> WASD / 方向键</span></div>
+      <button id="gravity" hidden type="button" aria-label="切换重力（G）">◇ 重力</button>
+      <div class="view-controls" aria-label="视角控制">
+        <button id="left" title="向左旋转（Q）" aria-label="向左旋转">‹</button>
+        <button id="home-view" title="回到初始视角" aria-label="回到初始视角"><span aria-hidden="true">◇</span></button>
+        <button id="right" title="向右旋转（E）" aria-label="向右旋转">›</button>
+      </div>
+    </footer>
+  </div>
+  <div id="veil" aria-hidden="true"></div>
+  <dialog id="instructions">
+    <p class="eyebrow">THE IMPOSSIBLE ROOM</p>
+    <h2>怎样探索</h2>
+    <p>轻点或点击石路和门，角色会沿着可达的路径行走。按住 WASD 或方向键移动，松手停在原地。</p>
+    <p>拖动场景观察建筑，或用底部的视角按钮。键盘上 Q 和 E 可以旋转，R 可以重开。</p>
+    <p>同色门框从视线中重合时，断路接通。重力关要先走到菱形机关，再按 G 或点击重力按钮。</p>
+    <button class="text-button" id="close-help">回到走廊</button>
+  </dialog>
+  <dialog id="ending">
+    <p class="eyebrow">CHAPTER COMPLETE</p>
+    <h2 id="ending-title">关卡完成</h2>
+    <p id="ending-note"></p>
+    <button class="text-button" id="next">下一关</button>
+    <button class="text-button" id="again">重玩本关</button>
+  </dialog>
+  <div id="fallback" role="alert" hidden>暂时无法绘制 3D 场景。请刷新页面，或在支持 WebGL 2 的浏览器中打开。</div>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
