@@ -7,7 +7,7 @@ const projected = new Vector3()
 const displacement = new Vector3()
 const samples = [[-.22,.36],[0,.36],[.22,.36],[-.22,.88],[0,.88],[.22,.88],[-.22,1.32],[0,1.47],[.22,1.32]]
 
-export function makeSeamVisibility(level, world) {
+export function makeSeamVisibility(level, world, { requireInFrame = true } = {}) {
   const raycaster = new Raycaster()
   const opaque = world.pickMeshes.filter(mesh => mesh.castShadow)
   const pairs = new Map(level.seams.map(seam => {
@@ -25,7 +25,7 @@ export function makeSeamVisibility(level, world) {
 
   function visible(point, camera, meshes) {
     projected.copy(point).project(camera)
-    if (Math.abs(projected.x) > .98 || Math.abs(projected.y) > .98) return false
+    if (requireInFrame && (Math.abs(projected.x) > .98 || Math.abs(projected.y) > .98)) return false
     raycaster.setFromCamera(projected, camera)
     raycaster.far = displacement.copy(point).sub(raycaster.ray.origin).dot(raycaster.ray.direction) - .014
     return raycaster.intersectObjects(meshes, false).length === 0

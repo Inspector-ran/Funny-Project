@@ -19,6 +19,11 @@ test('a slab between two aligned doors blocks the sightline even if the front do
   assert.ok(activeSeams(level,rig.camera).includes(seam))
   assert.equal(makeSeamVisibility(level,world)(seam,rig.camera), true)
 
+  rig.adjustZoom(3, 0, 1, 1, 0)
+  assert.ok(activeSeams(level,rig.camera).includes(seam))
+  assert.equal(makeSeamVisibility(level,world)(seam,rig.camera), false)
+  assert.equal(makeSeamVisibility(level,world, { requireInFrame: false })(seam,rig.camera), true)
+
   const [a,b] = seam.end.map(id => level.nodes[id].point)
   const slab = new Mesh(new BoxGeometry(2.4,.32,2.4),new MeshStandardMaterial())
   slab.position.copy(a).lerp(b, .52).add(new Vector3(0,.65,0))
@@ -27,7 +32,7 @@ test('a slab between two aligned doors blocks the sightline even if the front do
   world.pickMeshes.push(slab)
   scene.updateMatrixWorld(true)
   assert.ok(activeSeams(level,rig.camera).includes(seam))
-  assert.equal(makeSeamVisibility(level,world)(seam,rig.camera), false)
+  assert.equal(makeSeamVisibility(level,world, { requireInFrame: false })(seam,rig.camera), false)
   world.dispose()
   slab.geometry.dispose()
   slab.material.dispose()

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { makeAudio } from './audio.js'
-import { makeCamera } from './camera.js'
+import { makeCamera, MAX_ZOOM } from './camera.js'
 import { generateEndless } from './endless.js'
 import { makeCanvasRenderer } from './canvas-renderer.js'
 import { activeSeams, findRoute, levels, neighbors, pairedNode, surfaceUp } from './level.js'
@@ -81,6 +81,9 @@ function runGame(renderer) {
   }
   const help = $('instructions'), ending = $('ending'), prompt = $('prompt'), gravity = $('gravity')
   const connection = $('connection')
+  const zoomOut = $('zoom-out'), zoomIn = $('zoom-in'), zoomFit = $('zoom-fit')
+  const pointers = new Map()
+  let multiTouch = false
   const chapterNumbers = ['一','二','三','四','五','六']
   const chapterButtons = levels.map(({title}, index) => {
     const button = document.createElement('button')
@@ -104,7 +107,7 @@ function runGame(renderer) {
   }
 
   let level, levelIndex, world, current, path, movement, autoTo, transition
-  let markerTime, pointerStart, recovering = false, won, seamVisible
+  let markerTime, recovering = false, won, seamVisible
   let active = [], revision = ''
   let previousTime = performance.now(), worldTime = 0
 
@@ -133,7 +136,7 @@ function runGame(renderer) {
     saveEndless(inEndless)
     world?.dispose()
     world = makeWorld(scene, level, inEndless ? level.theme : index)
-    seamVisible = inEndless ? makeSeamVisibility(level, world) : null
+    seamVisible = inEndless ? makeSeamVisibility(level, world, { requireInFrame: false }) : null
     current = 'start'
     active = []
     revision = ''
@@ -143,13 +146,16 @@ function runGame(renderer) {
     marker.visible = false
     markerTime = 0
     keys.clear()
+    pointers.clear()
+    multiTouch = false
+    stage.classList.remove('dragging')
     model.visible = true
     model.scale.setScalar(1)
     model.position.copy(destinationVector(current))
     facePath(current)
     model.quaternion.copy(goalRotation)
     view.setLevel(level.camera)
-    view.update(0)
+    renderZoom()
     scene.updateMatrixWorld(true)
     ending.close()
     help.close()
@@ -388,31 +394,83 @@ function runGame(renderer) {
     view.resize(w,h)
   }
 
+  function renderZoom() {
+    const percent = Math.round(view.zoom * 100)
+    zoomFit.textContent = percent + '%'
+    zoomFit.setAttribute('aria-label', '当前 ' + percent + '%，恢复全景')
+    zoomOut.disabled = view.zoom <= 1
+    zoomIn.disabled = view.zoom >= MAX_ZOOM
+  }
+
+  function changeZoom(factor) {
+    view.adjustZoom(factor)
+    renderZoom()
+  }
+
+  function touchPair() {
+    const [a, b] = pointers.values()
+    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2,
+      distance: Math.max(8, Math.hypot(a.x - b.x, a.y - b.y)) }
+  }
+
+  function moveView(factor, from, to) {
+    const bounds = gl.getBoundingClientRect()
+    if (!bounds.width || !bounds.height) return
+    view.adjustZoom(factor,
+      (from.x - bounds.left) / bounds.width, (from.y - bounds.top) / bounds.height,
+      (to.x - bounds.left) / bounds.width, (to.y - bounds.top) / bounds.height)
+    renderZoom()
+  }
+
   stage.addEventListener('pointerdown', event => {
-    if (!event.isPrimary || event.button !== 0) return
-    pointerStart = { id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false }
+    if (event.button !== 0 || pointers.size === 2) return
+    if (pointers.size && (event.pointerType !== 'touch' || pointers.values().next().value.type !== 'touch')) return
+    pointers.set(event.pointerId, { x: event.clientX, y: event.clientY, type: event.pointerType,
+      mode: event.shiftKey ? 'pan' : 'orbit', dragging: false })
+    if (pointers.size === 2) {
+      multiTouch = true
+      stage.classList.add('dragging')
+      view.settle(level.seams)
+    }
     gl.setPointerCapture(event.pointerId)
   })
   stage.addEventListener('pointermove', event => {
-    if (!event.isPrimary || transition?.kind === 'seam') return
-    if (!pointerStart) {
-      if (event.pointerType === 'mouse') stage.classList.toggle('target',!!pick(event.clientX,event.clientY))
+    const contact = pointers.get(event.pointerId)
+    if (!contact) {
+      if (event.pointerType === 'mouse' && !pointers.size) stage.classList.toggle('target',!!pick(event.clientX,event.clientY))
       return
     }
-    const dx = event.clientX-pointerStart.x, dy = event.clientY-pointerStart.y
-    if (!pointerStart.dragging && Math.hypot(dx,dy)<6) return
-    pointerStart.dragging = true
-    pointerStart.x = event.clientX
-    pointerStart.y = event.clientY
+    const next = { x: event.clientX, y: event.clientY }
+    if (multiTouch) {
+      if (pointers.size === 2) {
+        const from = touchPair()
+        Object.assign(contact, next)
+        const to = touchPair()
+        moveView(to.distance / from.distance, from, to)
+      }
+      return
+    }
+    if (transition?.kind === 'seam' && contact.mode === 'orbit') return
+    const dx = next.x - contact.x, dy = next.y - contact.y
+    if (!contact.dragging && Math.hypot(dx,dy)<6) return
+    if (contact.mode === 'pan') moveView(1, contact, next)
+    else view.drag(dx,dy)
+    Object.assign(contact, next, { dragging: true })
+    stage.classList.remove('target')
     stage.classList.add('dragging')
-    view.drag(dx,dy)
   })
   function release(event, click) {
-    if (!pointerStart || event.pointerId !== pointerStart.id) return
-    if (click && !pointerStart.dragging && !transition) clicked(pick(event.clientX,event.clientY))
-    if (pointerStart.dragging) view.settle(level.seams)
-    pointerStart = null
-    stage.classList.remove('dragging')
+    const contact = pointers.get(event.pointerId)
+    if (!contact) return
+    pointers.delete(event.pointerId)
+    if (!multiTouch) {
+      if (click && !contact.dragging && !transition) clicked(pick(event.clientX,event.clientY))
+      if (contact.dragging && contact.mode === 'orbit') view.settle(level.seams)
+    }
+    if (!pointers.size) {
+      multiTouch = false
+      stage.classList.remove('dragging')
+    }
   }
   stage.addEventListener('pointerup', event => release(event,true))
   stage.addEventListener('pointercancel', event => release(event,false))
@@ -455,6 +513,9 @@ function runGame(renderer) {
   $('left').onclick = () => turn(-1)
   $('right').onclick = () => turn(1)
   $('home-view').onclick = () => { if (transition?.kind !== 'seam') view.reset() }
+  zoomOut.onclick = () => changeZoom(1 / 1.25)
+  zoomIn.onclick = () => changeZoom(1.25)
+  zoomFit.onclick = () => { view.resetZoom(); renderZoom() }
   $('reset').onclick = $('again').onclick = () => start(levelIndex)
   endlessButton.onclick = () => { if (levelIndex !== null) start(null, endless.room) }
   $('next').onclick = () => {
